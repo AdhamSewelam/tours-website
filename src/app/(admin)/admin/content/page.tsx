@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { db, schema as s } from "@/db";
-import { requireSession } from "@/lib/admin";
+import { requireSession, getAdminT } from "@/lib/admin";
 import { LOCALES, isLocale } from "@/lib/i18n";
 import { CONTENT_SECTIONS } from "@/lib/admin-constants";
 import { saveContent } from "../actions";
@@ -9,6 +9,7 @@ import { Notice, SubmitButton } from "@/components/admin/Forms";
 const matches = (key: string, prefixes: string[]) => prefixes.some((p) => (p.endsWith(".") ? key.startsWith(p) : key === p));
 
 export default async function Content({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
+  const t = await getAdminT();
   await requireSession();
   const sp = await searchParams;
   const section = CONTENT_SECTIONS.find((x) => x.id === sp.section) ?? CONTENT_SECTIONS[0];
@@ -29,13 +30,13 @@ export default async function Content({ searchParams }: { searchParams: Promise<
       <Notice searchParams={sp} />
       <div className="top">
         <div>
-          <h1>Site texts</h1>
-          <p className="sub">Headings, buttons and sentences across the website. Packages, experiences and gallery captions are edited on their own pages.</p>
+          <h1>{t("Site texts")}</h1>
+          <p className="sub">{t("Headings, buttons and sentences across the website. Packages, experiences and gallery captions are edited on their own pages.")}</p>
         </div>
       </div>
       <div className="filters" style={{ marginBottom: ".6rem" }}>
         {CONTENT_SECTIONS.map((x) => (
-          <Link key={x.id} href={href({ section: x.id })} className={x.id === section.id ? "on" : ""}>{x.label}</Link>
+          <Link key={x.id} href={href({ section: x.id })} className={x.id === section.id ? "on" : ""}>{t(x.label)}</Link>
         ))}
       </div>
       <div className="filters" style={{ marginBottom: "1rem" }}>
@@ -47,7 +48,7 @@ export default async function Content({ searchParams }: { searchParams: Promise<
         <input type="hidden" name="back" value={href({})} />
         <table className="content-table">
           <thead>
-            <tr><th>Key</th>{lang !== "en" && <th>English (reference)</th>}<th>{info.label}{missing > 0 && <span className="muted"> · {missing} empty (shows English)</span>}</th></tr>
+            <tr><th>{t("Key")}</th>{lang !== "en" && <th>{t("English (reference)")}</th>}<th>{info.label}{missing > 0 && <span className="muted"> · {missing} {t("empty (shows English)")}</span>}</th></tr>
           </thead>
           <tbody>
             {keys.map((k) => (
@@ -67,9 +68,9 @@ export default async function Content({ searchParams }: { searchParams: Promise<
             ))}
           </tbody>
         </table>
-        <div style={{ padding: "1rem" }}><SubmitButton>Save texts</SubmitButton></div>
+        <div style={{ padding: "1rem" }}><SubmitButton>{t("Save texts")}</SubmitButton></div>
       </form>
-      <p className="muted">Tip: in the hero title, wrap a word in &lt;em&gt;…&lt;/em&gt; to show it in the accent color.</p>
+      <p className="muted">{t("Tip: in the hero title, wrap a word in <em>…</em> to show it in the accent color.")}</p>
     </>
   );
 }

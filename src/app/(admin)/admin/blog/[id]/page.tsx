@@ -2,11 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db, schema as s } from "@/db";
-import { requireSession } from "@/lib/admin";
+import { requireSession, getAdminT } from "@/lib/admin";
 import { savePost, deletePost } from "../../actions";
 import { LocaleFields, ImageField, SubmitButton, ConfirmButton, Notice } from "@/components/admin/Forms";
 
 export default async function EditPost({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string>> }) {
+  const t = await getAdminT();
   await requireSession();
   const { id } = await params;
   const sp = await searchParams;
@@ -17,8 +18,8 @@ export default async function EditPost({ params, searchParams }: { params: Promi
     <>
       <Notice searchParams={sp} />
       <div className="top">
-        <div><Link href="/admin/blog" className="muted">← Travel guides</Link><h1>{isNew ? "New guide" : "Edit guide"}</h1></div>
-        {p?.status === "published" && <a className="btn ghost" href={`/en/blog/${p.slug}`} target="_blank" rel="noopener">View page ↗</a>}
+        <div><Link href="/admin/blog" className="muted">{t("← Travel guides")}</Link><h1>{t(isNew ? "New guide" : "Edit guide")}</h1></div>
+        {p?.status === "published" && <a className="btn ghost" href={`/en/blog/${p.slug}`} target="_blank" rel="noopener">{t("View page ↗")}</a>}
       </div>
       <form action={savePost}>
         <input type="hidden" name="id" value={p?.id ?? ""} />
@@ -35,20 +36,20 @@ export default async function EditPost({ params, searchParams }: { params: Promi
           </div>
           <div>
             <div className="card grid">
-              <label className="f">Status
-                <select name="status" defaultValue={p?.status ?? "draft"}><option value="draft">Draft (hidden)</option><option value="published">Published</option></select>
+              <label className="f">{t("Status")}
+                <select name="status" defaultValue={p?.status ?? "draft"}><option value="draft">{t("Draft (hidden)")}</option><option value="published">{t("Published")}</option></select>
               </label>
-              <label className="f">URL name<small>Leave empty to create it from the English title</small><input name="slug" defaultValue={p?.slug ?? ""} /></label>
+              <label className="f">{t("URL name")}<small>{t("Leave empty to create it from the English title")}</small><input name="slug" defaultValue={p?.slug ?? ""} /></label>
             </div>
             <div className="card"><ImageField name="coverUrl" label="Cover photo" value={p?.coverUrl} /></div>
-            <SubmitButton>Save guide</SubmitButton>
+            <SubmitButton>{t("Save guide")}</SubmitButton>
           </div>
         </div>
       </form>
       {p && (
         <form action={deletePost} style={{ marginTop: "1.5rem" }}>
           <input type="hidden" name="id" value={p.id} />
-          <ConfirmButton>Delete guide</ConfirmButton>
+          <ConfirmButton>{t("Delete guide")}</ConfirmButton>
         </form>
       )}
     </>

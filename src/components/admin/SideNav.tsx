@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useT } from "./AdminLang";
 
 export function SideNav({ isAdmin, newBookings }: { isAdmin: boolean; newBookings: number }) {
   const path = usePathname();
+  const t = useT();
   const items: { href: string; label: string; adminOnly?: boolean; pill?: number }[] = [
     { href: "/admin", label: "Overview" },
     { href: "/admin/bookings", label: "Bookings", pill: newBookings },
@@ -26,7 +28,7 @@ export function SideNav({ isAdmin, newBookings }: { isAdmin: boolean; newBooking
           const on = i.href === "/admin" ? path === "/admin" : path.startsWith(i.href);
           return (
             <Link key={i.href} href={i.href} className={on ? "on" : ""}>
-              {i.label}
+              {t(i.label)}
               {!!i.pill && <span className="pill">{i.pill}</span>}
             </Link>
           );

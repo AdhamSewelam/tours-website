@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { asc } from "drizzle-orm";
 import { db, schema as s } from "@/db";
-import { requireSession } from "@/lib/admin";
+import { requireSession, getAdminT } from "@/lib/admin";
 import { pick } from "@/lib/i18n";
 import { Notice } from "@/components/admin/Forms";
 
 export default async function Gallery({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
+  const t = await getAdminT();
   await requireSession();
   const sp = await searchParams;
   const rows = await db.select().from(s.gallery).orderBy(asc(s.gallery.sort), asc(s.gallery.id));
@@ -13,8 +14,8 @@ export default async function Gallery({ searchParams }: { searchParams: Promise<
     <>
       <Notice searchParams={sp} />
       <div className="top">
-        <div><h1>Gallery</h1><p className="sub">Photos in &ldquo;A glimpse of what awaits&rdquo;.</p></div>
-        <Link className="btn" href="/admin/gallery/new">+ Add photo</Link>
+        <div><h1>{t("Gallery")}</h1><p className="sub">{t("Photos in “A glimpse of what awaits”.")}</p></div>
+        <Link className="btn" href="/admin/gallery/new">{t("+ Add photo")}</Link>
       </div>
       <div className="grid g4">
         {rows.map((g) => (

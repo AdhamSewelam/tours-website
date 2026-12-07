@@ -64,3 +64,16 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--clay);outline-of
 .muted{color:var(--muted)}
 details summary{cursor:pointer;font-weight:600}
 @media (max-width:860px){.shell{grid-template-columns:1fr;background:none}.side{position:static;height:auto}.side nav{grid-template-columns:repeat(3,1fr)}.side .foot{margin-top:0}.main{padding:1rem}.g2,.g3,.g4{grid-template-columns:1fr}}
+
+.lang-switch{display:flex;gap:2px;background:rgba(255,255,255,.08);border-radius:9px;padding:3px}
+.side .foot .lang-switch button{border:0;border-radius:7px;padding:.3rem .5rem;flex:1;width:auto;opacity:.75}
+.side .foot .lang-switch button.on{background:#fff;color:var(--nile);opacity:1;font-weight:700}
+.login-lang{position:fixed;top:1rem;inset-inline-end:1rem}
+.login-lang .lang-switch{background:#fff;border:1px solid var(--line)}
+.login-lang .lang-switch button{border:0;background:none;border-radius:7px;padding:.35rem .7rem;cursor:pointer}
+.login-lang .lang-switch button.on{background:var(--nile);color:#fff}
+html[dir="rtl"] body{font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",system-ui,sans-serif}
+html[dir="rtl"] .shell{background:linear-gradient(270deg,var(--nile) 240px,transparent 240px)}
+html[dir="rtl"] th{letter-spacing:0}
+@media (max-width:860px){html[dir="rtl"] .shell{background:none}}
+html[dir="rtl"] td,html[dir="rtl"] td p,html[dir="rtl"] textarea,html[dir="rtl"] .content-table td{unicode-bidi:plaintext}

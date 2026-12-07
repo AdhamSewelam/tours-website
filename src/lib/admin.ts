@@ -87,3 +87,16 @@ export function itineraryToLists(it: Partial<Record<string, { title: string; tex
   for (const [l, days] of Object.entries(it ?? {})) out[l] = (days ?? []).map((d) => (d.text ? `${d.title} | ${d.text}` : d.title));
   return out;
 }
+
+import { ADMIN_LANG_COOKIE, isAdminLang, translate, type AdminLang } from "./admin-i18n";
+
+export async function getAdminLang(): Promise<AdminLang> {
+  const v = (await cookies()).get(ADMIN_LANG_COOKIE)?.value;
+  return isAdminLang(v) ? v : "en";
+}
+
+/** Dashboard translator for server components. */
+export async function getAdminT() {
+  const lang = await getAdminLang();
+  return (text: string) => translate(lang, text);
+}

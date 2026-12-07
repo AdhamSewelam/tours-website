@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import { LOCALES } from "@/lib/i18n";
+import { useT } from "./AdminLang";
 
 type FieldDef = { name: string; label: string; textarea?: boolean; hint?: string };
 
@@ -20,6 +21,7 @@ export function LocaleFields({
   /** Extra textareas per language, named `<name>.<locale>`, one item per line. */
   lists?: { name: string; label: string; hint?: string; values?: Partial<Record<string, string[]>>; rows?: number }[];
 }) {
+  const t = useT();
   const [tab, setTab] = useState("en");
   const filled = (code: string) => fields.some((f) => values?.[code]?.[f.name]);
   return (
@@ -33,7 +35,7 @@ export function LocaleFields({
             aria-selected={tab === l.code}
             className={tab === l.code ? "on" : ""}
             onClick={() => setTab(l.code)}
-            title={filled(l.code) ? "" : "Empty: English text will be shown"}
+            title={filled(l.code) ? "" : t("Empty: English text will be shown")}
           >
             {l.label}
             {!filled(l.code) && <span className="dot" />}
@@ -44,8 +46,8 @@ export function LocaleFields({
         <div key={l.code} className={`panel${tab === l.code ? " on" : ""}`} dir={l.dir}>
           {fields.map((f) => (
             <label className="f" key={f.name}>
-              {f.label}
-              {f.hint && <small>{f.hint}</small>}
+              {t(f.label)}
+              {f.hint && <small>{t(f.hint)}</small>}
               {f.textarea ? (
                 <textarea name={`i18n.${l.code}.${f.name}`} defaultValue={values?.[l.code]?.[f.name] ?? ""} />
               ) : (
@@ -55,15 +57,15 @@ export function LocaleFields({
           ))}
           {lists.map((li) => (
             <label className="f" key={li.name}>
-              {li.label}
-              {li.hint && <small>{li.hint}</small>}
+              {t(li.label)}
+              {li.hint && <small>{t(li.hint)}</small>}
               <textarea name={`${li.name}.${l.code}`} rows={li.rows ?? 4} defaultValue={(li.values?.[l.code] ?? []).join("\n")} />
             </label>
           ))}
         </div>
       ))}
       <p className="muted" style={{ fontSize: ".8rem", marginTop: ".6rem" }}>
-        Languages marked with a dot are empty, so visitors see the English text there.
+        {t("Languages marked with a dot are empty, so visitors see the English text there.")}
       </p>
     </div>
   );
@@ -71,12 +73,13 @@ export function LocaleFields({
 
 /** Several image links, one per line, with thumbnails. */
 export function PhotosField({ name, label, value }: { name: string; label: string; value?: string[] | null }) {
+  const t = useT();
   const [text, setText] = useState((value ?? []).join("\n"));
   const urls = text.split("\n").map((u) => u.trim()).filter(Boolean);
   return (
     <label className="f">
-      {label}
-      <small>One image link per line. Shown in the photo section of the detail page.</small>
+      {t(label)}
+      <small>{t("One image link per line. Shown in the photo section of the detail page.")}</small>
       <textarea name={name} rows={4} value={text} onChange={(e) => setText(e.target.value)} placeholder="https://…" />
       {urls.length > 0 && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: ".4rem" }}>
@@ -89,11 +92,12 @@ export function PhotosField({ name, label, value }: { name: string; label: strin
 
 /** Image URL input with a live preview. */
 export function ImageField({ name, label, value }: { name: string; label: string; value?: string }) {
+  const t = useT();
   const [url, setUrl] = useState(value ?? "");
   return (
     <label className="f">
-      {label}
-      <small>Paste an image link (for example from Unsplash, your hosting, or Google Drive public link).</small>
+      {t(label)}
+      <small>{t("Paste an image link (for example from Unsplash, your hosting, or Google Drive public link).")}</small>
       <input type="url" name={name} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" />
       {url && <img src={url} alt="" className="preview" />}
     </label>
@@ -102,21 +106,23 @@ export function ImageField({ name, label, value }: { name: string; label: string
 
 export function SubmitButton({ children, className = "btn" }: { children: React.ReactNode; className?: string }) {
   const { pending } = useFormStatus();
+  const t = useT();
   return (
     <button type="submit" className={className} disabled={pending}>
-      {pending ? "Saving…" : children}
+      {pending ? t("Saving…") : children}
     </button>
   );
 }
 
 /** Delete button that asks for confirmation first. */
 export function ConfirmButton({ children, message = "Delete this? This can't be undone." }: { children: React.ReactNode; message?: string }) {
+  const t = useT();
   return (
     <button
       type="submit"
       className="btn danger sm"
       onClick={(e) => {
-        if (!confirm(message)) e.preventDefault();
+        if (!confirm(t(message))) e.preventDefault();
       }}
     >
       {children}
@@ -125,10 +131,11 @@ export function ConfirmButton({ children, message = "Delete this? This can't be 
 }
 
 export function Notice({ searchParams }: { searchParams: Record<string, string | undefined> }) {
-  if (searchParams.saved) return <div className="notice ok">Saved. The website is updated.</div>;
-  if (searchParams.deleted) return <div className="notice ok">Deleted.</div>;
-  if (searchParams.error) return <div className="notice err">Could not save: {ERRORS[searchParams.error] ?? searchParams.error}</div>;
-  if (searchParams.denied) return <div className="notice err">Only admins can open that page.</div>;
+  const t = useT();
+  if (searchParams.saved) return <div className="notice ok">{t("Saved. The website is updated.")}</div>;
+  if (searchParams.deleted) return <div className="notice ok">{t("Deleted.")}</div>;
+  if (searchParams.error) return <div className="notice err">{t("Could not save:")} {t(ERRORS[searchParams.error] ?? searchParams.error)}</div>;
+  if (searchParams.denied) return <div className="notice err">{t("Only admins can open that page.")}</div>;
   return null;
 }
 

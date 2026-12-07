@@ -10,6 +10,7 @@ import { signSession, cookieOptions, SESSION_COOKIE } from "@/lib/auth";
 import { requireSession, refreshSite, readI18n, readLists, readItinerary, readPhotos, str, num, bool } from "@/lib/admin";
 import { LOCALE_CODES } from "@/lib/i18n";
 import { SETTING_KEYS } from "@/lib/admin-constants";
+import { ADMIN_LANG_COOKIE } from "@/lib/admin-i18n";
 
 /* ---------------- Auth ---------------- */
 
@@ -309,4 +310,13 @@ export async function deletePost(fd: FormData) {
   await db.delete(s.posts).where(eq(s.posts.id, num(fd, "id")));
   refreshSite();
   redirect("/admin/blog?deleted=1");
+}
+
+/* ---------------- Dashboard language ---------------- */
+
+export async function setAdminLang(fd: FormData) {
+  const lang = str(fd, "lang") === "ar" ? "ar" : "en";
+  (await cookies()).set(ADMIN_LANG_COOKIE, lang, { path: "/", maxAge: 31536000, sameSite: "lax" });
+  const back = str(fd, "back");
+  redirect(back.startsWith("/admin") ? back : "/admin");
 }
