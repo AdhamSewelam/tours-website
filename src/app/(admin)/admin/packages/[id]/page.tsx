@@ -1,0 +1,73 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { eq } from "drizzle-orm";
+import { db, schema as s } from "@/db";
+import { requireSession } from "@/lib/admin";
+import { savePackage, deletePackage } from "../../actions";
+import { LocaleFields, ImageField, SubmitButton, ConfirmButton } from "@/components/admin/Forms";
+
+export default async function EditPackage({ params }: { params: Promise<{ id: string }> }) {
+  await requireSession();
+  const { id } = await params;
+  const isNew = id === "new";
+  const [p] = isNew ? [undefined] : await db.select().from(s.packages).where(eq(s.packages.id, Number(id)));
+  if (!isNew && !p) notFound();
+
+  return (
+    <>
+      <div className="top">
+        <div><Link href="/admin/packages" className="muted">← Packages</Link><h1>{isNew ? "New package" : `Edit: ${p?.i18n?.en?.name ?? p?.slug}`}</h1></div>
+      </div>
+      <form action={savePackage}>
+        <input type="hidden" name="id" value={p?.id ?? ""} />
+        <div className="grid g2" style={{ alignItems: "start" }}>
+          <div className="card">
+            <h2>Texts</h2>
+            <LocaleFields
+              values={p?.i18n ?? {}}
+              fields={[
+                { name: "name", label: "Package name" },
+                { name: "description", label: "Short description", textarea: true },
+                { name: "freeLine", label: "Free extra line", hint: "Optional. Shown with a gift icon, e.g. “Complimentary extras on excursions”." },
+                { name: "duration", label: "Duration (comparison table)", hint: "e.g. 5 days / 4 nights" },
+                { name: "accommodation", label: "Accommodation (comparison table)" },
+                { name: "excursions", label: "Excursions (comparison table)" },
+              ]}
+              list={{ label: "What’s included", hint: "One item per line." }}
+              listValues={p?.inclusions ?? {}}
+            />
+          </div>
+          <div>
+            <div className="card grid">
+              <h2 style={{ margin: 0 }}>Price &amp; display</h2>
+              <div className="grid g2">
+                <label className="f">Price from<small>Per person. Leave empty to show $XXX.</small><input type="number" step="0.01" min="0" name="priceFrom" defaultValue={p?.priceFrom ?? ""} /></label>
+                <label className="f">Currency<small>USD, EUR, EGP…</small><input name="currency" defaultValue={p?.currency ?? "USD"} maxLength={3} /></label>
+              </div>
+              <label className="check"><input type="checkbox" name="priceIsExample" defaultChecked={p?.priceIsExample ?? true} /> Show &ldquo;Example price&rdquo; label</label>
+              <div className="grid g2">
+                <label className="f">Label on photo
+                  <select name="tag" defaultValue={p?.tag ?? "none"}>
+                    <option value="none">None</option><option value="new">New</option><option value="popular">Popular</option><option value="placeholder">Placeholder</option>
+                  </select>
+                </label>
+                <label className="f">Order<small>Lower shows first</small><input type="number" name="sort" defaultValue={p?.sort ?? 0} /></label>
+              </div>
+              <label className="check"><input type="checkbox" name="featured" defaultChecked={p?.featured ?? false} /> Highlight this package (dark card, &ldquo;Book now&rdquo; button)</label>
+              <label className="check"><input type="checkbox" name="active" defaultChecked={p?.active ?? true} /> Show on website</label>
+              <label className="f">URL name (slug)<small>Used in booking requests, e.g. basic</small><input name="slug" defaultValue={p?.slug ?? ""} required pattern="[a-z0-9-]+" /></label>
+            </div>
+            <div className="card"><ImageField name="imageUrl" label="Photo" value={p?.imageUrl} /></div>
+            <SubmitButton>Save package</SubmitButton>
+          </div>
+        </div>
+      </form>
+      {p && (
+        <form action={deletePackage} style={{ marginTop: "1.5rem" }}>
+          <input type="hidden" name="id" value={p.id} />
+          <ConfirmButton message="Delete this package from the website?">Delete package</ConfirmButton>
+        </form>
+      )}
+    </>
+  );
+}

@@ -1,0 +1,355 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { createBooking } from "@/app/(site)/[locale]/actions";
+import { LOCALES } from "@/lib/i18n";
+
+type Labels = Record<string, string>;
+
+/** Header with scroll state, mobile menu and language switcher. */
+export function Header({
+  locale,
+  brand,
+  labels,
+}: {
+  locale: string;
+  brand: { name: string; sub: string };
+  labels: Labels;
+}) {
+  const [scrolled, setScrolled] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
+  const current = LOCALES.find((l) => l.code === locale)!;
+
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 40);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    const close = (e: MouseEvent) => {
+      if (!(e.target as HTMLElement).closest(".lang")) setLangOpen(false);
+    };
+    document.addEventListener("click", close);
+    return () => {
+      window.removeEventListener("scroll", on);
+      document.removeEventListener("click", close);
+    };
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = menu ? "hidden" : "";
+  }, [menu]);
+
+  const links: [string, string][] = [
+    ["#home", labels["nav.home"]],
+    ["#packages", labels["nav.packages"]],
+    ["#complimentary", labels["nav.excursions"]],
+    ["#experiences", labels["nav.experiences"]],
+    ["#why", labels["nav.about"]],
+    ["#contact", labels["nav.contact"]],
+  ];
+
+  return (
+    <header className={`nav${scrolled ? " scrolled" : ""}${menu ? " menu-open" : ""}`} id="nav">
+      <div className="container nav-inner">
+        <a href="#home" className="logo" aria-label={brand.name}>
+          <span className="logo-mark">
+            <svg><use href="#i-pyr" /></svg>
+          </span>
+          <span className="logo-text">
+            {brand.name}
+            <small>{brand.sub}</small>
+          </span>
+        </a>
+        <ul className={`nav-links${menu ? " open" : ""}`}>
+          {links.map(([href, label]) => (
+            <li key={href}>
+              <a href={href} onClick={() => setMenu(false)}>
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div className="nav-actions">
+          <div className="lang">
+            <button
+              className="lang-btn"
+              aria-haspopup="true"
+              aria-expanded={langOpen}
+              aria-label="Change language"
+              onClick={(e) => {
+                e.stopPropagation();
+                setLangOpen((o) => !o);
+              }}
+            >
+              <svg><use href="#i-globe" /></svg>
+              <span>{current.short}</span>
+              <svg style={{ width: 14, height: 14 }}><use href="#i-chev" /></svg>
+            </button>
+            <ul className={`lang-menu${langOpen ? " open" : ""}`} role="menu">
+              {LOCALES.map((l) => (
+                <li key={l.code}>
+                  <LangLink code={l.code} current={locale} role="menuitem">
+                    <span>{l.label}</span>
+                  </LangLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <button className="btn btn-primary book-desktop" data-book="">
+            {labels.bookNow}
+          </button>
+          <button
+            className="burger"
+            aria-label="Menu"
+            aria-expanded={menu}
+            onClick={() => setMenu((m) => !m)}
+          >
+            <svg><use href={menu ? "#i-close" : "#i-menu"} /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+/** Link to the same page in another language; remembers the choice in a cookie. */
+export function LangLink({
+  code,
+  current,
+  children,
+  className,
+  role,
+}: {
+  code: string;
+  current: string;
+  children: React.ReactNode;
+  className?: string;
+  role?: string;
+}) {
+  return (
+    <a
+      href={`/${code}`}
+      role={role}
+      className={className}
+      aria-current={code === current ? "true" : undefined}
+      lang={code}
+      onClick={() => {
+        document.cookie = `lang=${code};path=/;max-age=31536000;samesite=lax`;
+      }}
+    >
+      {children}
+    </a>
+  );
+}
+
+/**
+ * Page behaviours that don't need React state per element:
+ * reveal-on-scroll, broken image fallback, compare toggle, card selection,
+ * gallery lightbox and opening the booking form from any [data-book] button.
+ */
+export function PageEffects() {
+  const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null);
+
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (es) =>
+        es.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("in");
+            io.unobserve(e.target);
+          }
+        }),
+      { threshold: 0.12 },
+    );
+    document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+    document.querySelectorAll<HTMLImageElement>(".media img").forEach((img) => {
+      const fail = () => img.closest(".media")?.classList.add("failed");
+      if (img.complete && img.naturalWidth === 0) fail();
+      img.addEventListener("error", fail);
+    });
+
+    const onClick = (e: MouseEvent) => {
+      const el = e.target as HTMLElement;
+      const book = el.closest<HTMLElement>("[data-book]");
+      if (book) {
+        e.stopPropagation();
+        window.dispatchEvent(new CustomEvent("open-booking", { detail: book.dataset.book || "" }));
+        return;
+      }
+      const cmp = el.closest("#compareBtn");
+      if (cmp) {
+        const box = document.getElementById("compare");
+        const open = box?.classList.toggle("open");
+        cmp.setAttribute("aria-expanded", String(!!open));
+        const svg = cmp.querySelector("svg") as SVGElement | null;
+        if (svg) svg.style.transform = open ? "rotate(180deg)" : "";
+        return;
+      }
+      const card = el.closest(".pkg");
+      if (card) {
+        document.querySelectorAll(".pkg").forEach((c) => c.classList.remove("selected"));
+        card.classList.add("selected");
+      }
+      const g = el.closest(".g");
+      if (g && !g.querySelector(".failed")) {
+        const img = g.querySelector("img");
+        if (img) setLightbox({ src: img.src.replace(/w=\d+/, "w=1800"), alt: img.alt });
+      }
+    };
+    document.addEventListener("click", onClick);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setLightbox(null);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      io.disconnect();
+      document.removeEventListener("click", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
+  return (
+    <div
+      className={`lightbox${lightbox ? " open" : ""}`}
+      aria-hidden={!lightbox}
+      onClick={(e) => {
+        if ((e.target as HTMLElement).tagName !== "IMG") setLightbox(null);
+      }}
+    >
+      <button aria-label="Close" onClick={() => setLightbox(null)}>
+        <svg width="22" height="22"><use href="#i-close" /></svg>
+      </button>
+      {lightbox && <img src={lightbox.src} alt={lightbox.alt} />}
+    </div>
+  );
+}
+
+/** Booking / enquiry form in a modal. Saves to the database through a server action. */
+export function BookingModal({
+  locale,
+  options,
+  labels,
+}: {
+  locale: string;
+  options: { value: string; label: string }[];
+  labels: Labels;
+}) {
+  const [open, setOpen] = useState(false);
+  const [item, setItem] = useState(options[0]?.value ?? "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [toast, setToast] = useState("");
+  const nameRef = useRef<HTMLInputElement>(null);
+  const lastFocus = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const want = (e as CustomEvent<string>).detail;
+      lastFocus.current = document.activeElement as HTMLElement;
+      if (want && options.some((o) => o.value === want)) setItem(want);
+      setError("");
+      setOpen(true);
+      setTimeout(() => nameRef.current?.focus(), 200);
+    };
+    window.addEventListener("open-booking", onOpen);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("open-booking", onOpen);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [options]);
+
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    if (!open) lastFocus.current?.focus?.();
+  }, [open]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(""), 4000);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    const fd = new FormData(e.currentTarget);
+    fd.set("locale", locale);
+    const res = await createBooking(fd);
+    setBusy(false);
+    if (res.ok) {
+      (e.target as HTMLFormElement).reset();
+      setOpen(false);
+      setToast(labels["toast.sent"]);
+    } else {
+      setError(labels[`form.error.${res.error}`] || labels["form.error.invalid"]);
+    }
+  }
+
+  return (
+    <>
+      <div
+        className={`modal${open ? " open" : ""}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modalTitle"
+        onClick={(e) => e.target === e.currentTarget && setOpen(false)}
+      >
+        <div className="modal-box">
+          <button className="modal-close" aria-label="Close" onClick={() => setOpen(false)}>
+            <svg width="22" height="22"><use href="#i-close" /></svg>
+          </button>
+          <h3 id="modalTitle">{labels["m.title"]}</h3>
+          <p>{labels["m.text"]}</p>
+          <form onSubmit={submit}>
+            <div className="field">
+              <label htmlFor="f-pkg">{labels["m.pkg"]}</label>
+              <select id="f-pkg" name="item" value={item} onChange={(e) => setItem(e.target.value)}>
+                {options.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="f-name">{labels["m.name"]}</label>
+              <input id="f-name" name="name" ref={nameRef} required minLength={2} autoComplete="name" />
+            </div>
+            <div className="field-row">
+              <div className="field">
+                <label htmlFor="f-date">{labels["m.date"]}</label>
+                <input id="f-date" name="travelDate" type="date" />
+              </div>
+              <div className="field">
+                <label htmlFor="f-guests">{labels["m.guests"]}</label>
+                <input id="f-guests" name="guests" type="number" min={1} max={99} defaultValue={2} />
+              </div>
+            </div>
+            <div className="field">
+              <label htmlFor="f-contact">{labels["m.email"]}</label>
+              <input id="f-contact" name="contact" required minLength={5} />
+            </div>
+            <div className="field">
+              <label htmlFor="f-msg">{labels["m.message"]}</label>
+              <textarea id="f-msg" name="message" maxLength={2000} />
+            </div>
+            <div className="hp" aria-hidden="true">
+              <label>
+                Website <input name="website" tabIndex={-1} autoComplete="off" />
+              </label>
+            </div>
+            {error && <p className="form-error" role="alert">{error}</p>}
+            <button className="btn btn-primary" type="submit" disabled={busy}>
+              {labels["m.send"]}
+            </button>
+          </form>
+        </div>
+      </div>
+      <div className={`toast${toast ? " show" : ""}`} role="status" aria-live="polite">
+        {toast}
+      </div>
+    </>
+  );
+}

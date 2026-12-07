@@ -1,0 +1,21 @@
+export const SETTING_KEYS = [
+  "brandName", "footerCredit", "showPrototypeBanner", "currency",
+  "heroImage", "complimentaryImage", "balloonImage", "balloonPrice",
+  "phone", "whatsapp", "email", "address", "instagram", "facebook", "tiktok",
+] as const;
+
+/** Groups of site texts shown on the "Site texts" page, by key prefix. */
+export const CONTENT_SECTIONS: { id: string; label: string; prefixes: string[] }[] = [
+  { id: "general", label: "Brand, menu & buttons", prefixes: ["brand", "brandSub", "nav.", "bookNow", "details", "learnMore", "from", "perPerson", "scroll"] },
+  { id: "hero", label: "Hero (top of page)", prefixes: ["hero.", "strip.", "proto."] },
+  { id: "packages", label: "Packages section", prefixes: ["pk.", "cmp.", "examplePrice", "example", "tbcShort"] },
+  { id: "free", label: "Complimentary section", prefixes: ["comp.", "complimentary", "free"] },
+  { id: "experiences", label: "Experiences section", prefixes: ["exp.", "optional", "tbc"] },
+  { id: "balloon", label: "Hot air balloon section", prefixes: ["bal.", "priceTbc"] },
+  { id: "why", label: "Why travel with us", prefixes: ["why."] },
+  { id: "gallery", label: "Gallery & call to action", prefixes: ["gal.", "cta."] },
+  { id: "footer", label: "Footer & contact", prefixes: ["foot."] },
+  { id: "booking", label: "Booking form & messages", prefixes: ["m.", "opt.", "toast.", "form."] },
+];
+
+export const BOOKING_STATUSES = ["new", "contacted", "confirmed", "cancelled"] as const;
