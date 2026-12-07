@@ -12,6 +12,8 @@ export function SideNav({ isAdmin, newBookings }: { isAdmin: boolean; newBooking
     { href: "/admin/experiences", label: "Experiences" },
     { href: "/admin/extras", label: "Free extras" },
     { href: "/admin/gallery", label: "Gallery" },
+    { href: "/admin/faq", label: "FAQ" },
+    { href: "/admin/blog", label: "Travel guides" },
     { href: "/admin/content", label: "Site texts" },
     { href: "/admin/settings", label: "Settings", adminOnly: true },
     { href: "/admin/users", label: "Users", adminOnly: true },

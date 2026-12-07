@@ -7,6 +7,7 @@ import {
   decimal,
   timestamp,
   date,
+  datetime,
   mysqlEnum,
   uniqueIndex,
   index,
@@ -27,10 +28,15 @@ const jsonCol = <T>(name: string) =>
 /** Per-language text fields, e.g. { en: { name: "Basic" }, ar: { name: "..." } } */
 export type I18nFields<F extends string> = Partial<Record<string, Partial<Record<F, string>>>>;
 
-export type PackageFields = "name" | "description" | "freeLine" | "duration" | "accommodation" | "excursions";
-export type ExperienceFields = "title" | "description";
+export type PackageFields = "name" | "description" | "freeLine" | "duration" | "accommodation" | "excursions" | "body";
+export type ExperienceFields = "title" | "description" | "body" | "duration" | "location";
 export type ExtraFields = "title" | "description" | "note";
 export type GalleryFields = "caption";
+export type FaqFields = "question" | "answer";
+export type PostFields = "title" | "excerpt" | "body";
+
+/** One itinerary day per entry, per language. */
+export type ItineraryDay = { title: string; text: string };
 
 export const users = mysqlTable(
   "users",
@@ -76,6 +82,11 @@ export const packages = mysqlTable("packages", {
   /** Inclusions per language: { en: ["...", "..."], ar: [...] } */
   inclusions: jsonCol<Partial<Record<string, string[]>>>("inclusions").notNull(),
   i18n: jsonCol<I18nFields<PackageFields>>("i18n").notNull(),
+  /** Not included per language */
+  excluded: jsonCol<Partial<Record<string, string[]>>>("excluded"),
+  itinerary: jsonCol<Partial<Record<string, ItineraryDay[]>>>("itinerary"),
+  /** Extra photo URLs for the detail page */
+  photos: jsonCol<string[]>("photos"),
   sort: int("sort").notNull().default(0),
   active: boolean("active").notNull().default(true),
   updatedAt: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
@@ -87,7 +98,11 @@ export const experiences = mysqlTable("experiences", {
   imageUrl: varchar("image_url", { length: 500 }).notNull().default(""),
   badge: mysqlEnum("badge", ["none", "complimentary", "free", "optional", "tbc"]).notNull().default("none"),
   linkTarget: varchar("link_target", { length: 80 }).notNull().default("#complimentary"),
+  priceFrom: decimal("price_from", { precision: 10, scale: 2 }),
   i18n: jsonCol<I18nFields<ExperienceFields>>("i18n").notNull(),
+  /** Highlights per language */
+  highlights: jsonCol<Partial<Record<string, string[]>>>("highlights"),
+  photos: jsonCol<string[]>("photos"),
   sort: int("sort").notNull().default(0),
   active: boolean("active").notNull().default(true),
 });
@@ -110,6 +125,27 @@ export const gallery = mysqlTable("gallery", {
   sort: int("sort").notNull().default(0),
   active: boolean("active").notNull().default(true),
 });
+
+export const faqs = mysqlTable("faqs", {
+  id: int("id").autoincrement().primaryKey(),
+  i18n: jsonCol<I18nFields<FaqFields>>("i18n").notNull(),
+  sort: int("sort").notNull().default(0),
+  active: boolean("active").notNull().default(true),
+});
+
+export const posts = mysqlTable(
+  "posts",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    slug: varchar("slug", { length: 120 }).notNull(),
+    coverUrl: varchar("cover_url", { length: 500 }).notNull().default(""),
+    i18n: jsonCol<I18nFields<PostFields>>("i18n").notNull(),
+    status: mysqlEnum("status", ["draft", "published"]).notNull().default("draft"),
+    publishedAt: datetime("published_at", { mode: "date" }),
+    updatedAt: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
+  },
+  (t) => [uniqueIndex("posts_slug_uq").on(t.slug), index("posts_status_idx").on(t.status, t.publishedAt)],
+);
 
 export const bookings = mysqlTable(
   "bookings",
@@ -135,3 +171,5 @@ export type Experience = typeof experiences.$inferSelect;
 export type Extra = typeof extras.$inferSelect;
 export type GalleryItem = typeof gallery.$inferSelect;
 export type Booking = typeof bookings.$inferSelect;
+export type Faq = typeof faqs.$inferSelect;
+export type Post = typeof posts.$inferSelect;

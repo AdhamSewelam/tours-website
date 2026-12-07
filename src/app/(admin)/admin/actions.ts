@@ -7,7 +7,7 @@ import { and, eq, ne } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { db, schema as s } from "@/db";
 import { signSession, cookieOptions, SESSION_COOKIE } from "@/lib/auth";
-import { requireSession, refreshSite, readI18n, readLists, str, num, bool } from "@/lib/admin";
+import { requireSession, refreshSite, readI18n, readLists, readItinerary, readPhotos, str, num, bool } from "@/lib/admin";
 import { LOCALE_CODES } from "@/lib/i18n";
 import { SETTING_KEYS } from "@/lib/admin-constants";
 
@@ -45,8 +45,11 @@ export async function savePackage(fd: FormData) {
     priceIsExample: bool(fd, "priceIsExample"),
     featured: bool(fd, "featured"),
     tag: (str(fd, "tag") || "none") as "none" | "new" | "placeholder" | "popular",
-    inclusions: readLists(fd),
-    i18n: readI18n(fd, ["name", "description", "freeLine", "duration", "accommodation", "excursions"] as const),
+    inclusions: readLists(fd, "inc"),
+    excluded: readLists(fd, "exc"),
+    itinerary: readItinerary(fd),
+    photos: readPhotos(fd),
+    i18n: readI18n(fd, ["name", "description", "body", "freeLine", "duration", "accommodation", "excursions"] as const),
     sort: num(fd, "sort"),
     active: bool(fd, "active"),
   };
@@ -74,7 +77,10 @@ export async function saveExperience(fd: FormData) {
     imageUrl: str(fd, "imageUrl"),
     badge: (str(fd, "badge") || "none") as "none" | "complimentary" | "free" | "optional" | "tbc",
     linkTarget: str(fd, "linkTarget") || "#experiences",
-    i18n: readI18n(fd, ["title", "description"] as const),
+    priceFrom: str(fd, "priceFrom") ? String(Number(str(fd, "priceFrom"))) : null,
+    i18n: readI18n(fd, ["title", "description", "body", "duration", "location"] as const),
+    highlights: readLists(fd, "hl"),
+    photos: readPhotos(fd),
     sort: num(fd, "sort"),
     active: bool(fd, "active"),
   };
@@ -244,4 +250,63 @@ export async function deleteUser(fd: FormData) {
   if (id === me.uid) redirect("/admin/users?error=self");
   await db.delete(s.users).where(and(eq(s.users.id, id), ne(s.users.id, me.uid)));
   redirect("/admin/users?deleted=1");
+}
+
+/* ---------------- FAQ ---------------- */
+
+export async function saveFaq(fd: FormData) {
+  await requireSession();
+  const id = num(fd, "id");
+  const values = { i18n: readI18n(fd, ["question", "answer"] as const), sort: num(fd, "sort"), active: bool(fd, "active") };
+  if (!values.i18n.en?.question) redirect(`/admin/faq/${id || "new"}?error=question`);
+  if (id) await db.update(s.faqs).set(values).where(eq(s.faqs.id, id));
+  else await db.insert(s.faqs).values(values);
+  refreshSite();
+  redirect("/admin/faq?saved=1");
+}
+
+export async function deleteFaq(fd: FormData) {
+  await requireSession();
+  await db.delete(s.faqs).where(eq(s.faqs.id, num(fd, "id")));
+  refreshSite();
+  redirect("/admin/faq?deleted=1");
+}
+
+/* ---------------- Travel guides (blog) ---------------- */
+
+export async function savePost(fd: FormData) {
+  await requireSession();
+  const id = num(fd, "id");
+  const i18n = readI18n(fd, ["title", "excerpt", "body"] as const);
+  const title = i18n.en?.title ?? "";
+  if (!title) redirect(`/admin/blog/${id || "new"}?error=title`);
+  const slug =
+    (str(fd, "slug") || title)
+      .toLowerCase()
+      .normalize("NFKD")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 110) || `guide-${Date.now()}`;
+  const status = str(fd, "status") === "published" ? "published" : "draft";
+  const [dupe] = await db.select({ id: s.posts.id }).from(s.posts).where(and(eq(s.posts.slug, slug), ne(s.posts.id, id || 0)));
+  if (dupe) redirect(`/admin/blog/${id || "new"}?error=slug`);
+  const [current] = id ? await db.select().from(s.posts).where(eq(s.posts.id, id)) : [undefined];
+  const values = {
+    slug,
+    coverUrl: str(fd, "coverUrl"),
+    i18n,
+    status: status as "draft" | "published",
+    publishedAt: status === "published" ? current?.publishedAt ?? new Date() : current?.publishedAt ?? null,
+  };
+  if (id) await db.update(s.posts).set(values).where(eq(s.posts.id, id));
+  else await db.insert(s.posts).values(values);
+  refreshSite();
+  redirect("/admin/blog?saved=1");
+}
+
+export async function deletePost(fd: FormData) {
+  await requireSession();
+  await db.delete(s.posts).where(eq(s.posts.id, num(fd, "id")));
+  refreshSite();
+  redirect("/admin/blog?deleted=1");
 }

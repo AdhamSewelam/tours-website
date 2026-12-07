@@ -13,13 +13,12 @@ type FieldDef = { name: string; label: string; textarea?: boolean; hint?: string
 export function LocaleFields({
   fields,
   values,
-  list,
-  listValues,
+  lists = [],
 }: {
   fields: FieldDef[];
   values: Partial<Record<string, Partial<Record<string, string>>>>;
-  list?: { label: string; hint?: string };
-  listValues?: Partial<Record<string, string[]>>;
+  /** Extra textareas per language, named `<name>.<locale>`, one item per line. */
+  lists?: { name: string; label: string; hint?: string; values?: Partial<Record<string, string[]>>; rows?: number }[];
 }) {
   const [tab, setTab] = useState("en");
   const filled = (code: string) => fields.some((f) => values?.[code]?.[f.name]);
@@ -54,19 +53,37 @@ export function LocaleFields({
               )}
             </label>
           ))}
-          {list && (
-            <label className="f">
-              {list.label}
-              {list.hint && <small>{list.hint}</small>}
-              <textarea name={`list.${l.code}`} rows={4} defaultValue={(listValues?.[l.code] ?? []).join("\n")} />
+          {lists.map((li) => (
+            <label className="f" key={li.name}>
+              {li.label}
+              {li.hint && <small>{li.hint}</small>}
+              <textarea name={`${li.name}.${l.code}`} rows={li.rows ?? 4} defaultValue={(li.values?.[l.code] ?? []).join("\n")} />
             </label>
-          )}
+          ))}
         </div>
       ))}
       <p className="muted" style={{ fontSize: ".8rem", marginTop: ".6rem" }}>
         Languages marked with a dot are empty, so visitors see the English text there.
       </p>
     </div>
+  );
+}
+
+/** Several image links, one per line, with thumbnails. */
+export function PhotosField({ name, label, value }: { name: string; label: string; value?: string[] | null }) {
+  const [text, setText] = useState((value ?? []).join("\n"));
+  const urls = text.split("\n").map((u) => u.trim()).filter(Boolean);
+  return (
+    <label className="f">
+      {label}
+      <small>One image link per line. Shown in the photo section of the detail page.</small>
+      <textarea name={name} rows={4} value={text} onChange={(e) => setText(e.target.value)} placeholder="https://…" />
+      {urls.length > 0 && (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: ".4rem" }}>
+          {urls.map((u, i) => <img key={i} src={u} alt="" className="thumb" style={{ width: "100%", height: 60 }} />)}
+        </div>
+      )}
+    </label>
   );
 }
 
@@ -121,4 +138,7 @@ const ERRORS: Record<string, string> = {
   exists: "a user with this email already exists.",
   self: "you can't delete your own account.",
   image: "an image link is required.",
+  question: "the English question is required.",
+  title: "the English title is required.",
+  slug: "another guide already uses this URL name.",
 };

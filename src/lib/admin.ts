@@ -57,3 +57,33 @@ export const num = (fd: FormData, k: string, d = 0) => {
   return Number.isFinite(n) ? n : d;
 };
 export const bool = (fd: FormData, k: string) => fd.get(k) === "on" || fd.get(k) === "1";
+
+/** Itinerary textareas `itin.<locale>`: one day per line, "Title | what happens". */
+export function readItinerary(fd: FormData) {
+  const out: Record<string, { title: string; text: string }[]> = {};
+  for (const l of LOCALE_CODES) {
+    const days = String(fd.get(`itin.${l}`) ?? "")
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => {
+        const [title, ...rest] = line.split("|");
+        return { title: title.trim(), text: rest.join("|").trim() };
+      });
+    if (days.length) out[l] = days;
+  }
+  return out;
+}
+
+export function readPhotos(fd: FormData, name = "photos") {
+  return String(fd.get(name) ?? "")
+    .split("\n")
+    .map((u) => u.trim())
+    .filter((u) => /^https?:\/\//.test(u));
+}
+
+export function itineraryToLists(it: Partial<Record<string, { title: string; text: string }[]>> | null | undefined) {
+  const out: Record<string, string[]> = {};
+  for (const [l, days] of Object.entries(it ?? {})) out[l] = (days ?? []).map((d) => (d.text ? `${d.title} | ${d.text}` : d.title));
+  return out;
+}

@@ -32,6 +32,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
               {input("whatsapp", "WhatsApp number", "With country code. Also used for the WhatsApp icon.")}
               {input("email", "Email", undefined, "email")}
               {input("address", "Address")}
+              {input("mapQuery", "Map location", "What to show on the contact page map, e.g. the company name + city. Empty uses the address.")}
             </div>
             <div className="card grid">
               <h2 style={{ margin: 0 }}>Social media</h2>
@@ -46,6 +47,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
               <ImageField name="heroImage" label="Top (hero) photo" value={v.heroImage} />
               <ImageField name="complimentaryImage" label="Free extras section photo" value={v.complimentaryImage} />
               <ImageField name="balloonImage" label="Hot air balloon section photo" value={v.balloonImage} />
+              <ImageField name="aboutImage" label="About page photo" value={v.aboutImage} />
               {input("balloonPrice", "Balloon price from", "Per person, number only. Empty shows $XX.", "number")}
             </div>
             <SubmitButton>Save settings</SubmitButton>

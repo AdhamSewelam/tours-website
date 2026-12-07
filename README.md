@@ -3,6 +3,21 @@
 Next.js 15 (App Router) site for an Egypt tours & travel company, with:
 
 - **Public website** in 6 languages (English, Arabic with right-to-left layout, German, French, Chinese, Italian) at `/en`, `/ar`, `/de`, `/fr`, `/zh`, `/it`. Visitors going to `/` are sent to their browser language.
+
+  Pages (each under `/<language>`):
+
+  | Page | Path |
+  |---|---|
+  | Home | `/en` |
+  | Packages list + a page per package (overview, itinerary, included / not included, photos, booking card) | `/en/packages`, `/en/packages/basic` |
+  | Experiences list + a page per experience | `/en/experiences`, `/en/experiences/hot-air-balloon` |
+  | About | `/en/about` |
+  | Contact (form, details, WhatsApp, Google map) | `/en/contact` |
+  | Gallery | `/en/gallery` |
+  | FAQ | `/en/faq` |
+  | Travel guides (blog) + article pages | `/en/blog`, `/en/blog/<slug>` |
+
+  Plus `sitemap.xml` (all pages in all languages) and `robots.txt`. Set `SITE_URL` (e.g. `https://amun.tours`) in production so these use your domain.
 - **Dashboard** at `/admin` to manage packages, experiences, free extras, gallery, every site text in every language, bookings, settings and users.
 - **MySQL** database (works with Hostinger's MySQL/MariaDB) through [Drizzle ORM](https://orm.drizzle.team).
 
@@ -45,7 +60,7 @@ npm run dev               # http://localhost:3000
 
 Dashboard: <http://localhost:3000/admin> with `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
 
-`npm run db:setup` is safe to run again: it only fills tables that are empty.
+`npm run db:setup` is safe to run again: it adds new tables and any missing texts, and never overwrites what you edited in the dashboard. **Run it again after every update you pull from GitHub.**
 
 Create another admin or reset a forgotten password:
 
@@ -59,6 +74,7 @@ npm run admin:create -- someone@example.com "new-password" "Their Name"
 2. **Settings → Environment Variables**, add for Production (and Preview if you want):
    - `DATABASE_URL`: your Hostinger connection string
    - `AUTH_SECRET`: a long random string (`openssl rand -base64 32`)
+   - `SITE_URL`: your public address, e.g. `https://amun.tours` (used in the sitemap and social previews)
 3. Deploy. Every push to `main` deploys again automatically.
 4. Optional but recommended: **Settings → Functions → Function Region**: pick the region closest to your Hostinger server (Hostinger shows the server location in hPanel) so database calls are fast.
 
@@ -70,10 +86,12 @@ The tables must already exist (step 2 above run once against the Hostinger datab
 |---|---|
 | Overview | New bookings, quick stats |
 | Bookings | Every booking form submission; change status (new / contacted / confirmed / cancelled), add notes, WhatsApp link, download CSV for Excel |
-| Packages | Name, description, inclusions, comparison-table info, price, label, photo, order, show/hide (per language) |
-| Experiences | Felucca, Nile cruise, balloon, culture cards… badge, photo, order. "Optional" ones also appear in the booking form |
+| Packages | Name, short + full description, included / not included, day-by-day itinerary, comparison info, price, label, photos, order, show/hide (per language) |
+| Experiences | Felucca, Nile cruise, balloon, culture… short + full description, highlights, duration, location, price, badge, photos, order |
 | Free extras | The complimentary items (felucca, bottled water…) |
 | Gallery | Photos, captions, size in the grid |
+| FAQ | Questions and answers on the FAQ page |
+| Travel guides | Write, publish or hide articles |
 | Site texts | Every heading, button and sentence, in all 6 languages. Empty = shows English |
 | Settings *(admins)* | Brand name, contact details, social links, main photos, balloon price, prototype banner |
 | Users *(admins)* | Add admins/editors, reset passwords, disable accounts |
@@ -98,3 +116,18 @@ Commit the new file in `drizzle/` together with the schema change.
 - Bookings are protected against simple spam with a hidden field and a per-server rate limit.
 - Admin sessions are signed cookies (7 days); passwords are hashed with bcrypt.
 - Editors can manage content and bookings; only admins can change settings, manage users or delete bookings.
+
+### Writing long texts in the dashboard
+
+Full descriptions, FAQ answers and travel guides use simple formatting:
+
+```
+A blank line starts a new paragraph.
+
+## A heading
+### A smaller heading
+- a bullet point
+- another one
+```
+
+Itinerary: one day per line, `Day title | what happens that day`.

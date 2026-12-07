@@ -47,6 +47,65 @@ const list = (...keys: string[]) => {
 };
 const img = (id: string, w = 1200) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=75`;
 
+const FAQS = [
+  {
+    en: { question: "How do I book a trip?", answer: "Choose a package or experience and press “Book now”, or send us a message on the contact page. We reply to confirm the details and availability." },
+    ar: { question: "كيف أحجز رحلة؟", answer: "اختر باقة أو تجربة واضغط «احجز الآن»، أو أرسل لنا رسالة من صفحة التواصل. سنرد عليك لتأكيد التفاصيل والمواعيد المتاحة." },
+    de: { question: "Wie buche ich eine Reise?", answer: "Wählen Sie ein Paket oder Erlebnis und klicken Sie auf „Jetzt buchen“, oder schreiben Sie uns über die Kontaktseite. Wir melden uns, um Details und Verfügbarkeit zu bestätigen." },
+    fr: { question: "Comment réserver un voyage ?", answer: "Choisissez un forfait ou une expérience et cliquez sur « Réserver », ou envoyez-nous un message depuis la page contact. Nous vous répondons pour confirmer les détails et les disponibilités." },
+    zh: { question: "如何预订行程？", answer: "选择套餐或体验并点击“立即预订”，或通过联系页面给我们留言。我们会回复您以确认细节和可用日期。" },
+    it: { question: "Come prenoto un viaggio?", answer: "Scegli un pacchetto o un’esperienza e premi “Prenota ora”, oppure scrivici dalla pagina contatti. Ti risponderemo per confermare dettagli e disponibilità." },
+  },
+  {
+    en: { question: "What is included for free?", answer: "Selected packages include a traditional felucca ride, and we provide bottled water on excursions and visits. Each package page lists exactly what is included." },
+    ar: { question: "ما الذي يُقدَّم مجاناً؟", answer: "تشمل باقات مختارة جولة بالفلوكة التقليدية، ونقدّم مياهاً معبأة في الرحلات والزيارات. صفحة كل باقة توضح بالتحديد ما هو مشمول." },
+    de: { question: "Was ist kostenlos inklusive?", answer: "Ausgewählte Pakete enthalten eine traditionelle Feluken-Fahrt, und bei Ausflügen und Besichtigungen gibt es Wasser. Auf jeder Paketseite steht genau, was inklusive ist." },
+    fr: { question: "Qu’est-ce qui est offert ?", answer: "Certains forfaits incluent une balade en felouque, et nous offrons de l’eau en bouteille lors des excursions et visites. Chaque page de forfait précise ce qui est inclus." },
+    zh: { question: "哪些项目免费？", answer: "指定套餐包含传统三角帆船游，短途游及参观期间免费提供瓶装水。每个套餐页面都列明了具体包含内容。" },
+    it: { question: "Cosa è incluso gratuitamente?", answer: "Alcuni pacchetti includono una gita in feluca e offriamo acqua in bottiglia durante escursioni e visite. Ogni pagina del pacchetto indica cosa è incluso." },
+  },
+  {
+    en: { question: "How much is the hot air balloon?", answer: "We offer the sunrise balloon flight at close to cost price. The current price is shown on the balloon page and confirmed when you book." },
+    ar: { question: "كم سعر رحلة البالون؟", answer: "نقدّم رحلة البالون مع الشروق بسعر قريب من التكلفة. السعر الحالي موجود في صفحة البالون ويتم تأكيده عند الحجز." },
+    de: { question: "Was kostet die Ballonfahrt?", answer: "Wir bieten die Ballonfahrt bei Sonnenaufgang fast zum Selbstkostenpreis an. Der aktuelle Preis steht auf der Ballon-Seite und wird bei der Buchung bestätigt." },
+    fr: { question: "Combien coûte la montgolfière ?", answer: "Nous proposons le vol en montgolfière au lever du soleil presque à prix coûtant. Le prix actuel figure sur la page dédiée et est confirmé lors de la réservation." },
+    zh: { question: "热气球多少钱？", answer: "我们以接近成本价提供日出热气球之旅。当前价格见热气球页面，并在预订时确认。" },
+    it: { question: "Quanto costa la mongolfiera?", answer: "Offriamo il volo all’alba quasi a prezzo di costo. Il prezzo attuale è indicato nella pagina dedicata e confermato al momento della prenotazione." },
+  },
+];
+
+const ITINERARY = {
+  en: [1, 2, 3].map((d) => ({ title: `[Day ${d} title]`, text: "[Activities for this day, to be confirmed by the company]" })),
+  ar: [1, 2, 3].map((d) => ({ title: `[عنوان اليوم ${d}]`, text: "[أنشطة هذا اليوم، قيد التأكيد من الشركة]" })),
+};
+
+const SAMPLE_POST = {
+  en: {
+    title: "Planning a sunrise hot air balloon flight",
+    excerpt: "What to expect, what to wear and how to make the most of an early-morning flight over the Nile.",
+    body: `Flying over temples and the Nile at sunrise is one of the most memorable things you can do in Egypt. Here is how to prepare.
+
+## The early start
+Balloon flights take off around sunrise, when the air is calm. Expect a very early pickup from your hotel, so plan a quiet evening before.
+
+## What to wear
+- Warm layers: mornings can be cold, then warm up quickly
+- Comfortable closed shoes
+- A hat once the sun is up
+
+## Good to know
+- Flights depend on the weather and can be moved to another morning for safety
+- Bring your phone or camera with a strap
+- Listen to the pilot’s landing instructions
+
+[Sample article. Edit or replace it from the dashboard → Travel guides.]`,
+  },
+  ar: {
+    title: "التخطيط لرحلة البالون مع شروق الشمس",
+    excerpt: "ماذا تتوقع، وماذا ترتدي، وكيف تستمتع برحلة الصباح الباكر فوق النيل.",
+  },
+};
+
 // Keys that now live on their own records (packages, experiences, …) instead of the texts table.
 const ENTITY_KEY = /^(pk\.(basic|p2|p3)\.|pk\.inc|exp\.[fcbk]\.|comp\.[fd]\.[td]|gal\.\d|opt\.(basic|p2|p3|balloon))/;
 
@@ -63,13 +122,17 @@ async function main() {
   const conn = await mysql.createConnection({ uri: url, charset: "utf8mb4" });
   const db = drizzle(conn);
 
-  if ((await count(db, "content")) === 0) {
+  // Texts: add any missing key/language (never overwrites edits made in the dashboard).
+  {
     const rows = [];
     for (const l of LOCALES)
       for (const [key, value] of Object.entries(tr[l]))
         if (!ENTITY_KEY.test(key)) rows.push({ key, locale: l, value });
-    await db.insert(s.content).values(rows);
-    console.log(`✓ content: ${rows.length} texts`);
+    const before = await count(db, "content");
+    for (let i = 0; i < rows.length; i += 200)
+      await db.insert(s.content).values(rows.slice(i, i + 200)).onDuplicateKeyUpdate({ set: { key: sql`\`key\`` } });
+    const added = (await count(db, "content")) - before;
+    console.log(`✓ content: ${added} new texts (${rows.length} total)`);
   }
 
   if ((await count(db, "settings")) === 0) {
@@ -162,6 +225,26 @@ async function main() {
     );
     console.log("✓ gallery");
   }
+
+  if ((await count(db, "faqs")) === 0) {
+    await db.insert(s.faqs).values(FAQS.map((f, i) => ({ i18n: f, sort: i + 1 })));
+    console.log("✓ faqs");
+  }
+
+  if ((await count(db, "posts")) === 0) {
+    await db.insert(s.posts).values({
+      slug: "sunrise-balloon-flight-luxor",
+      coverUrl: img("1648139210540-7413f5a6523f", 1600),
+      status: "published",
+      publishedAt: new Date(),
+      i18n: SAMPLE_POST,
+    });
+    console.log("✓ sample travel guide");
+  }
+
+  // Detail-page placeholders for packages that don't have them yet
+  await db.execute(sql`UPDATE packages SET itinerary = ${JSON.stringify(ITINERARY)} WHERE itinerary IS NULL`);
+  await db.execute(sql`UPDATE packages SET excluded = ${JSON.stringify({ en: ["[Not included: to be confirmed]"], ar: ["[غير مشمول: قيد التأكيد]"] })} WHERE excluded IS NULL`);
 
   if ((await count(db, "users")) === 0) {
     const email = process.env.ADMIN_EMAIL;

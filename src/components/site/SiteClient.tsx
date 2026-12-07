@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { createBooking } from "@/app/(site)/[locale]/actions";
 import { LOCALES } from "@/lib/i18n";
 
@@ -39,19 +41,20 @@ export function Header({
     document.body.style.overflow = menu ? "hidden" : "";
   }, [menu]);
 
+  const path = usePathname();
   const links: [string, string][] = [
-    ["#home", labels["nav.home"]],
-    ["#packages", labels["nav.packages"]],
-    ["#complimentary", labels["nav.excursions"]],
-    ["#experiences", labels["nav.experiences"]],
-    ["#why", labels["nav.about"]],
-    ["#contact", labels["nav.contact"]],
+    [`/${locale}/packages`, labels["nav.packages"]],
+    [`/${locale}/experiences`, labels["nav.experiences"]],
+    [`/${locale}/about`, labels["nav.about"]],
+    [`/${locale}/blog`, labels["nav.blog"]],
+    [`/${locale}/contact`, labels["nav.contact"]],
   ];
+  useEffect(() => setMenu(false), [path]);
 
   return (
     <header className={`nav${scrolled ? " scrolled" : ""}${menu ? " menu-open" : ""}`} id="nav">
       <div className="container nav-inner">
-        <a href="#home" className="logo" aria-label={brand.name}>
+        <Link href={`/${locale}`} className="logo" aria-label={brand.name}>
           <span className="logo-mark">
             <svg><use href="#i-pyr" /></svg>
           </span>
@@ -59,13 +62,13 @@ export function Header({
             {brand.name}
             <small>{brand.sub}</small>
           </span>
-        </a>
+        </Link>
         <ul className={`nav-links${menu ? " open" : ""}`}>
           {links.map(([href, label]) => (
             <li key={href}>
-              <a href={href} onClick={() => setMenu(false)}>
+              <Link href={href} className={path.startsWith(href) ? "active" : ""} onClick={() => setMenu(false)}>
                 {label}
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
@@ -126,9 +129,11 @@ export function LangLink({
   className?: string;
   role?: string;
 }) {
+  const path = usePathname() || `/${current}`;
+  const rest = path.split("/").slice(2).join("/");
   return (
     <a
-      href={`/${code}`}
+      href={`/${code}${rest ? `/${rest}` : ""}`}
       role={role}
       className={className}
       aria-current={code === current ? "true" : undefined}
@@ -150,6 +155,9 @@ export function LangLink({
 export function PageEffects() {
   const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null);
 
+  const path = usePathname();
+
+  // Re-run for every page, since pages change without a full reload.
   useEffect(() => {
     const io = new IntersectionObserver(
       (es) =>
@@ -161,14 +169,16 @@ export function PageEffects() {
         }),
       { threshold: 0.12 },
     );
-    document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
-
+    document.querySelectorAll(".reveal:not(.in)").forEach((el) => io.observe(el));
     document.querySelectorAll<HTMLImageElement>(".media img").forEach((img) => {
       const fail = () => img.closest(".media")?.classList.add("failed");
       if (img.complete && img.naturalWidth === 0) fail();
-      img.addEventListener("error", fail);
+      img.addEventListener("error", fail, { once: true });
     });
+    return () => io.disconnect();
+  }, [path]);
 
+  useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const el = e.target as HTMLElement;
       const book = el.closest<HTMLElement>("[data-book]");
@@ -186,11 +196,6 @@ export function PageEffects() {
         if (svg) svg.style.transform = open ? "rotate(180deg)" : "";
         return;
       }
-      const card = el.closest(".pkg");
-      if (card) {
-        document.querySelectorAll(".pkg").forEach((c) => c.classList.remove("selected"));
-        card.classList.add("selected");
-      }
       const g = el.closest(".g");
       if (g && !g.querySelector(".failed")) {
         const img = g.querySelector("img");
@@ -201,7 +206,6 @@ export function PageEffects() {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setLightbox(null);
     document.addEventListener("keydown", onKey);
     return () => {
-      io.disconnect();
       document.removeEventListener("click", onClick);
       document.removeEventListener("keydown", onKey);
     };
@@ -351,5 +355,48 @@ export function BookingModal({
         {toast}
       </div>
     </>
+  );
+}
+
+/** Inline enquiry form on the contact page (saved as a booking with item "enquiry"). */
+export function ContactForm({ locale, labels }: { locale: string; labels: Labels }) {
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState("");
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    fd.set("locale", locale);
+    fd.set("item", "enquiry");
+    const res = await createBooking(fd);
+    setBusy(false);
+    if (res.ok) {
+      form.reset();
+      setDone(true);
+    } else setError(labels[`form.error.${res.error}`] || labels["form.error.invalid"]);
+  }
+  if (done) return <p className="form-done" role="status">{labels["toast.sent"]}</p>;
+  return (
+    <form onSubmit={submit} className="contact-form">
+      <div className="field">
+        <label htmlFor="c-name">{labels["m.name"]}</label>
+        <input id="c-name" name="name" required minLength={2} autoComplete="name" />
+      </div>
+      <div className="field">
+        <label htmlFor="c-contact">{labels["m.email"]}</label>
+        <input id="c-contact" name="contact" required minLength={5} />
+      </div>
+      <div className="field">
+        <label htmlFor="c-msg">{labels["m.message"]}</label>
+        <textarea id="c-msg" name="message" rows={5} maxLength={2000} />
+      </div>
+      <input type="hidden" name="guests" value="1" />
+      <div className="hp" aria-hidden="true"><label>Website <input name="website" tabIndex={-1} autoComplete="off" /></label></div>
+      {error && <p className="form-error" role="alert">{error}</p>}
+      <button className="btn btn-primary" type="submit" disabled={busy}>{labels["m.send"]}</button>
+    </form>
   );
 }
