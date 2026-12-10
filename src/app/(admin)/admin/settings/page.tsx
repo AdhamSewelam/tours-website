@@ -23,7 +23,6 @@ export default async function Settings({ searchParams }: { searchParams: Promise
               <h2 style={{ margin: 0 }}>{t("Brand")}</h2>
               {input("brandName", "Brand name", "First word is the big name in the logo, the rest goes under it. e.g. Oser Tours")}
               <label className="check"><input type="checkbox" name="logoShowSub" defaultChecked={v.logoShowSub !== "0"} /> {t("Show the second word (e.g. TOURS) under the name in the logo")}</label>
-              {input("footerCredit", "Footer credit", "Small text at the bottom right. Leave empty to hide.")}
               {input("currency", "Currency for prices", "USD, EUR, EGP…")}
               <label className="check"><input type="checkbox" name="showPrototypeBanner" defaultChecked={v.showPrototypeBanner === "1"} /> {t("Show the “Prototype: prices are placeholders” banner")}</label>
             </div>

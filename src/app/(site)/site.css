@@ -455,3 +455,5 @@ html[lang="ar"] .brand-name,html[lang="zh"] .brand-name{font-family:"Cormorant G
 .form-agree{font-size:.8rem;color:var(--muted);margin:.2rem 0 .4rem}
 .form-agree a{color:var(--clay);text-decoration:underline}
 @media (max-width:920px){.policy-grid{grid-template-columns:1fr}.policy-side{position:static}}
+.foot-credit a{color:inherit;font-weight:600;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:1px}
+.foot-credit a:hover{color:var(--peach,#F0C9A8)}

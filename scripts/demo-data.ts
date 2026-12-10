@@ -43,7 +43,6 @@ export const SETTINGS: Record<string, string> = {
   instagram: "https://www.instagram.com/osertours/",
   facebook: "",
   tiktok: "",
-  footerCredit: "Design by SEWELAMX",
 };
 
 /** Site texts that replace the prototype placeholders, in all 6 languages. */
