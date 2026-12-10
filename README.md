@@ -80,17 +80,25 @@ Create another admin or reset a forgotten password:
 npm run admin:create -- someone@example.com "new-password" "Their Name"
 ```
 
-## 3. Deploy on Vercel
+## 3. Deploy on Hostinger (Node.js web app, from GitHub)
 
-1. Vercel → **Add New → Project** → import this GitHub repository (framework: Next.js, no other settings needed).
-2. **Settings → Environment Variables**, add for Production (and Preview if you want):
-   - `DATABASE_URL`: your Hostinger connection string
-   - `AUTH_SECRET`: a long random string (`openssl rand -base64 32`)
-   - `SITE_URL`: your public address, e.g. `https://amun.tours` (used in the sitemap and social previews)
-3. Deploy. Every push to `main` deploys again automatically.
-4. Optional but recommended: **Settings → Functions → Function Region**: pick the region closest to your Hostinger server (Hostinger shows the server location in hPanel) so database calls are fast.
+Needs a Business Web Hosting or Cloud plan.
 
-The tables must already exist (step 2 above run once against the Hostinger database). The build itself never connects to the database.
+1. **Database:** hPanel → **Databases → MySQL Databases** → create a database + user. Note the database name, user and password.
+2. **App:** hPanel → **Websites → Add website → Node.js web app** → **Connect with GitHub** → pick `tours-website`, branch `main`.
+3. **Build settings** (Next.js is detected automatically):
+   - Framework: **Next.js** · Node.js version: **22** · Build command: `npm run build` · Output directory: `.next`
+4. **Environment variables:**
+   - `DATABASE_URL` = `mysql://USER:PASSWORD@127.0.0.1:3306/DATABASE` (host **127.0.0.1**, not localhost; encode symbols in the password, see `.env.example`)
+   - `AUTH_SECRET` = a long random string (at least 32 characters)
+   - `ADMIN_EMAIL` / `ADMIN_PASSWORD` = the first dashboard login
+   - `SITE_URL` = `https://osertours.com` (or the temporary Hostinger address until the domain is connected)
+5. **Deploy.** Open the site once: on the first visit it creates the tables, fills the content and creates the admin account (takes a few seconds). Then log in at `/admin`.
+6. **Domain:** connect osertours.com to the app in hPanel when it's bought.
+
+Every push to `main` on GitHub redeploys automatically. New database changes in future updates are applied by the site itself on the next visit.
+
+If something fails: the app's **Deployments** (build log) and **Runtime logs** in hPanel. "Access denied …@'::1'" means the host is `localhost` instead of `127.0.0.1`.
 
 ## Dashboard guide
 

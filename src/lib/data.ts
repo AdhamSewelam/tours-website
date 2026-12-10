@@ -3,7 +3,8 @@ import { unstable_cache } from "next/cache";
 import { asc, desc, eq } from "drizzle-orm";
 import { db, schema as s } from "@/db";
 import { DEFAULT_LOCALE } from "./i18n";
-import { normalizeSettings, runUpgrades } from "./site-upgrades";
+import { normalizeSettings } from "./site-upgrades";
+import { ensureDatabase } from "./setup";
 
 export const SITE_TAG = "site";
 
@@ -14,15 +15,7 @@ async function loadSettings(): Promise<Settings> {
   return normalizeSettings(Object.fromEntries(rows.map((r) => [r.key, r.value ?? ""])));
 }
 
-// Bring older databases up to date once per server start (contacts, policies).
-let upgraded: Promise<void> | null = null;
-function ensureUpgraded() {
-  upgraded ??= runUpgrades(db).catch((e) => {
-    console.error("Content upgrade failed", e);
-    upgraded = null;
-  });
-  return upgraded;
-}
+
 
 /** All UI texts as { locale: { key: value } }. */
 async function loadContent(): Promise<Record<string, Record<string, string>>> {
@@ -33,7 +26,7 @@ async function loadContent(): Promise<Record<string, Record<string, string>>> {
 }
 
 async function loadSite() {
-  await ensureUpgraded();
+  await ensureDatabase();
   const [settings, content, packages, experiences, extras, gallery, faqs, posts, pages] = await Promise.all([
     loadSettings(),
     loadContent(),

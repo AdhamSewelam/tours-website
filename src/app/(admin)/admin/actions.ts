@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
+import { ensureDatabase } from "@/lib/setup";
 import { revalidatePath } from "next/cache";
 import { and, eq, ne } from "drizzle-orm";
 import bcrypt from "bcryptjs";
@@ -17,6 +18,7 @@ import { ADMIN_LANG_COOKIE } from "@/lib/admin-i18n";
 export async function login(_: unknown, fd: FormData) {
   const email = str(fd, "email").toLowerCase();
   const password = str(fd, "password");
+  await ensureDatabase();
   const [u] = await db.select().from(s.users).where(eq(s.users.email, email));
   // Always run bcrypt so response time doesn't reveal whether the email exists.
   const ok = await bcrypt.compare(password, u?.passwordHash ?? "$2b$10$invalidinvalidinvalidinvalidinvalidinvalidinvalidinva");
