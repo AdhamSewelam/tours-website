@@ -16,6 +16,7 @@ import * as s from "../db/schema";
 import T from "../../scripts/seed-data/translations.json";
 import { loadDemo, count } from "../../scripts/demo-load";
 import { runUpgrades } from "./site-upgrades";
+import { getDatabaseUrl } from "../db/url";
 
 type Dict = Record<string, string>;
 const tr = T as Record<string, Dict>;
@@ -24,8 +25,8 @@ const tr = T as Record<string, Dict>;
 const ENTITY_KEY = /^(pk\.(basic|p2|p3)\.|pk\.inc|exp\.[fcbk]\.|comp\.[fd]\.[td]|gal\.\d|opt\.(basic|p2|p3|balloon))/;
 
 export async function setupDatabase(log: (m: string) => void = () => {}) {
-  const url = process.env.DATABASE_URL;
-  if (!url) throw new Error("DATABASE_URL is not set");
+  const url = getDatabaseUrl();
+  if (!url) throw new Error("Database is not configured: set DATABASE_URL (or DB_HOST, DB_USER, DB_PASSWORD, DB_NAME)");
   const conn = await mysql.createConnection({ uri: url, multipleStatements: true, charset: "utf8mb4" });
   try {
     const db = drizzle(conn);

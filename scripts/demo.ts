@@ -9,9 +9,10 @@ import "dotenv/config";
 import { drizzle } from "drizzle-orm/mysql2";
 import mysql from "mysql2/promise";
 import { loadDemo } from "./demo-load";
+import { getDatabaseUrl } from "../src/db/url";
 
 async function main() {
-  const url = process.env.DATABASE_URL;
+  const url = getDatabaseUrl();
   if (!url) throw new Error("DATABASE_URL is not set");
   if (!process.argv.includes("--yes")) {
     console.log("This replaces packages, experiences, extras, gallery, FAQ, guides, policies and settings with demo content.");

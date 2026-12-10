@@ -8,6 +8,7 @@ import { eq } from "drizzle-orm";
 import mysql from "mysql2/promise";
 import bcrypt from "bcryptjs";
 import { users } from "../src/db/schema";
+import { getDatabaseUrl } from "../src/db/url";
 
 async function main() {
   const [email, password, name = "Admin"] = process.argv.slice(2);
@@ -16,7 +17,7 @@ async function main() {
     process.exit(1);
   }
   if (password.length < 8) throw new Error("Password must be at least 8 characters");
-  const conn = await mysql.createConnection({ uri: process.env.DATABASE_URL! });
+  const conn = await mysql.createConnection({ uri: getDatabaseUrl()! });
   const db = drizzle(conn);
   const hash = await bcrypt.hash(password, 10);
   const e = email.toLowerCase();
