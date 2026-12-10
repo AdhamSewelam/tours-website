@@ -18,6 +18,9 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
     { icon: "wa", key: "foot.wa", value: settings.whatsapp, href: wa },
     { icon: "tag", key: "foot.email", value: settings.email, href: settings.email ? `mailto:${settings.email}` : "" },
     { icon: "compass", key: "foot.addr", value: settings.address, href: "" },
+    ...(settings.instagram
+      ? [{ icon: "ig", key: "foot.ig", value: "@" + settings.instagram.replace(/\/+$/, "").split("/").pop(), href: settings.instagram }]
+      : []),
   ];
   const labels = Object.fromEntries(
     ["m.name", "m.email", "m.message", "m.send", "toast.sent", "form.error.invalid", "form.error.rate", "form.error.server", "m.pkg", "opt.enquiry"].map((k) => [k, t(k)]),
@@ -48,7 +51,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
                     <span className="ic"><Icon name={r.icon} /></span>
                     <div>
                       <small>{t(r.key).split("—")[0].trim()}</small>
-                      {r.value ? (r.href ? <a href={r.href} dir="ltr">{r.value}</a> : <span>{r.value}</span>) : <span className="ph">{t(r.key)}</span>}
+                      {r.value ? (r.href ? <a href={r.href} dir="ltr" {...(r.icon === "ig" ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{r.value}</a> : <span>{r.value}</span>) : <span className="ph">{t(r.key)}</span>}
                     </div>
                   </li>
                 ))}

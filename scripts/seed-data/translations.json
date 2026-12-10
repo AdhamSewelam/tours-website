@@ -185,7 +185,8 @@
   "foot.legal": "Policies",
   "pol.updated": "Last updated:",
   "m.agree": "By sending, you agree to our",
-  "m.agreeLink": "booking terms"
+  "m.agreeLink": "booking terms",
+  "foot.ig": "Instagram"
  },
  "ar": {
   "brand": "شعارك هنا",
@@ -373,7 +374,8 @@
   "foot.legal": "السياسات",
   "pol.updated": "آخر تحديث:",
   "m.agree": "بإرسال الطلب، أنت توافق على",
-  "m.agreeLink": "شروط الحجز"
+  "m.agreeLink": "شروط الحجز",
+  "foot.ig": "إنستغرام"
  },
  "de": {
   "brand": "Ihr Logo",
@@ -561,7 +563,8 @@
   "foot.legal": "Richtlinien",
   "pol.updated": "Zuletzt aktualisiert:",
   "m.agree": "Mit dem Absenden akzeptieren Sie unsere",
-  "m.agreeLink": "Buchungsbedingungen"
+  "m.agreeLink": "Buchungsbedingungen",
+  "foot.ig": "Instagram"
  },
  "fr": {
   "brand": "Votre logo",
@@ -749,7 +752,8 @@
   "foot.legal": "Politiques",
   "pol.updated": "Dernière mise à jour :",
   "m.agree": "En envoyant, vous acceptez nos",
-  "m.agreeLink": "conditions de réservation"
+  "m.agreeLink": "conditions de réservation",
+  "foot.ig": "Instagram"
  },
  "zh": {
   "brand": "您的标志",
@@ -937,7 +941,8 @@
   "foot.legal": "政策条款",
   "pol.updated": "最近更新：",
   "m.agree": "提交即表示您同意我们的",
-  "m.agreeLink": "预订条款"
+  "m.agreeLink": "预订条款",
+  "foot.ig": "Instagram"
  },
  "it": {
   "brand": "Il tuo logo",
@@ -1125,6 +1130,7 @@
   "foot.legal": "Informative",
   "pol.updated": "Ultimo aggiornamento:",
   "m.agree": "Inviando accetti i nostri",
-  "m.agreeLink": "termini di prenotazione"
+  "m.agreeLink": "termini di prenotazione",
+  "foot.ig": "Instagram"
  }
 }
