@@ -186,7 +186,14 @@
   "pol.updated": "Last updated:",
   "m.agree": "By sending, you agree to our",
   "m.agreeLink": "booking terms",
-  "foot.ig": "Instagram"
+  "foot.ig": "Instagram",
+  "vid.eyebrow": "Meet your guide",
+  "vid.title": "Egypt, from someone who lives it",
+  "vid.text": "A quick hello from the Nile: why Egypt is safe, welcoming and full of moments you’ll never forget.",
+  "vid.marquee": "Discover Egypt ✦ The Nile ✦ Ancient Temples ✦ Sunrise Balloons ✦",
+  "vid.cta": "Plan my trip",
+  "vid.unmute": "Turn sound on",
+  "vid.mute": "Turn sound off"
  },
  "ar": {
   "brand": "شعارك هنا",
@@ -375,7 +382,14 @@
   "pol.updated": "آخر تحديث:",
   "m.agree": "بإرسال الطلب، أنت توافق على",
   "m.agreeLink": "شروط الحجز",
-  "foot.ig": "إنستغرام"
+  "foot.ig": "إنستغرام",
+  "vid.eyebrow": "تعرّف على مرشدك",
+  "vid.title": "مصر بعيون من يعيش فيها",
+  "vid.text": "تحية سريعة من على النيل: لماذا مصر آمنة ومرحِّبة ومليئة بلحظات لا تُنسى.",
+  "vid.marquee": "اكتشف مصر ✦ النيل ✦ المعابد القديمة ✦ البالون مع الشروق ✦",
+  "vid.cta": "خطط رحلتي",
+  "vid.unmute": "تشغيل الصوت",
+  "vid.mute": "إيقاف الصوت"
  },
  "de": {
   "brand": "Ihr Logo",
@@ -564,7 +578,14 @@
   "pol.updated": "Zuletzt aktualisiert:",
   "m.agree": "Mit dem Absenden akzeptieren Sie unsere",
   "m.agreeLink": "Buchungsbedingungen",
-  "foot.ig": "Instagram"
+  "foot.ig": "Instagram",
+  "vid.eyebrow": "Lernen Sie Ihren Guide kennen",
+  "vid.title": "Ägypten, erzählt von jemandem, der hier lebt",
+  "vid.text": "Ein kurzer Gruß vom Nil: warum Ägypten sicher, gastfreundlich und voller unvergesslicher Momente ist.",
+  "vid.marquee": "Ägypten entdecken ✦ Der Nil ✦ Alte Tempel ✦ Ballon bei Sonnenaufgang ✦",
+  "vid.cta": "Meine Reise planen",
+  "vid.unmute": "Ton an",
+  "vid.mute": "Ton aus"
  },
  "fr": {
   "brand": "Votre logo",
@@ -753,7 +774,14 @@
   "pol.updated": "Dernière mise à jour :",
   "m.agree": "En envoyant, vous acceptez nos",
   "m.agreeLink": "conditions de réservation",
-  "foot.ig": "Instagram"
+  "foot.ig": "Instagram",
+  "vid.eyebrow": "Votre guide",
+  "vid.title": "L’Égypte racontée par ceux qui y vivent",
+  "vid.text": "Un petit bonjour depuis le Nil : pourquoi l’Égypte est sûre, accueillante et pleine de moments inoubliables.",
+  "vid.marquee": "Découvrir l’Égypte ✦ Le Nil ✦ Temples antiques ✦ Montgolfière au lever du soleil ✦",
+  "vid.cta": "Planifier mon voyage",
+  "vid.unmute": "Activer le son",
+  "vid.mute": "Couper le son"
  },
  "zh": {
   "brand": "您的标志",
@@ -942,7 +970,14 @@
   "pol.updated": "最近更新：",
   "m.agree": "提交即表示您同意我们的",
   "m.agreeLink": "预订条款",
-  "foot.ig": "Instagram"
+  "foot.ig": "Instagram",
+  "vid.eyebrow": "认识您的导游",
+  "vid.title": "由本地人带您了解埃及",
+  "vid.text": "来自尼罗河的问候：为什么埃及安全、热情，处处是难忘的时刻。",
+  "vid.marquee": "探索埃及 ✦ 尼罗河 ✦ 古老神庙 ✦ 日出热气球 ✦",
+  "vid.cta": "规划我的行程",
+  "vid.unmute": "打开声音",
+  "vid.mute": "关闭声音"
  },
  "it": {
   "brand": "Il tuo logo",
@@ -1131,6 +1166,13 @@
   "pol.updated": "Ultimo aggiornamento:",
   "m.agree": "Inviando accetti i nostri",
   "m.agreeLink": "termini di prenotazione",
-  "foot.ig": "Instagram"
+  "foot.ig": "Instagram",
+  "vid.eyebrow": "Conosci la tua guida",
+  "vid.title": "L’Egitto raccontato da chi ci vive",
+  "vid.text": "Un saluto dal Nilo: perché l’Egitto è sicuro, accogliente e pieno di momenti indimenticabili.",
+  "vid.marquee": "Scopri l’Egitto ✦ Il Nilo ✦ Templi antichi ✦ Mongolfiera all’alba ✦",
+  "vid.cta": "Pianifica il mio viaggio",
+  "vid.unmute": "Attiva audio",
+  "vid.mute": "Disattiva audio"
  }
 }

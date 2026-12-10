@@ -31,6 +31,8 @@ export const SETTINGS: Record<string, string> = {
   showPrototypeBanner: "0",
   currency: "USD",
   heroImage: IMAGES.hero,
+  introVideo: "/media/oser-intro.mp4",
+  introPoster: "/media/oser-intro-poster.jpg",
   complimentaryImage: IMAGES.felucca,
   balloonImage: IMAGES.balloonWide,
   aboutImage: IMAGES.templePalm,

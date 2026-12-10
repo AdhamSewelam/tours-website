@@ -3,6 +3,7 @@ import { formatPrice } from "@/lib/data";
 import { pick } from "@/lib/i18n";
 import { loadPage } from "@/lib/page";
 import { Icon } from "@/components/site/Icons";
+import { IntroVideo } from "@/components/site/SiteClient";
 import { PackageCard, ExperienceCard, PostCard, SectionHead, CtaBand, WhyGrid } from "@/components/site/parts";
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
@@ -41,6 +42,27 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       {settings.showPrototypeBanner === "1" && (
         <div className="proto-note"><strong>{t("proto.label")}</strong> <span>{t("proto.text")}</span></div>
+      )}
+
+      {/* INTRO VIDEO */}
+      {settings.introVideo && (
+        <section className="vid-section" id="intro">
+          <div className="vid-marquee" aria-hidden="true">
+            <div className="vid-row"><span>{t("vid.marquee")} {t("vid.marquee")} </span><span>{t("vid.marquee")} {t("vid.marquee")} </span></div>
+            <div className="vid-row rev outline"><span>{t("vid.marquee")} {t("vid.marquee")} </span><span>{t("vid.marquee")} {t("vid.marquee")} </span></div>
+          </div>
+          <div className="container vid-grid">
+            <div className="vid-copy reveal">
+              <span className="eyebrow">{t("vid.eyebrow")}</span>
+              <h2>{t("vid.title")}</h2>
+              <p className="lead">{t("vid.text")}</p>
+              <Link href={L("/contact")} className="btn btn-primary"><span>{t("vid.cta")}</span><Icon name="arrow" className="arrow" /></Link>
+            </div>
+            <div className="vid-stage reveal d1">
+              <IntroVideo src={settings.introVideo} poster={settings.introPoster} labels={{ mute: t("vid.mute"), unmute: t("vid.unmute") }} />
+            </div>
+          </div>
+        </section>
       )}
 
       {/* PACKAGES */}

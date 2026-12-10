@@ -1,6 +1,6 @@
 export const SETTING_KEYS = [
   "brandName", "logoShowSub", "showPrototypeBanner", "currency",
-  "heroImage", "complimentaryImage", "balloonImage", "aboutImage", "balloonPrice", "mapQuery",
+  "heroImage", "introVideo", "introPoster", "complimentaryImage", "balloonImage", "aboutImage", "balloonPrice", "mapQuery",
   "phone", "whatsapp", "email", "address", "instagram", "facebook", "tiktok",
 ] as const;
 

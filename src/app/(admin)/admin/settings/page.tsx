@@ -46,6 +46,8 @@ export default async function Settings({ searchParams }: { searchParams: Promise
             <div className="card grid">
               <h2 style={{ margin: 0 }}>{t("Main photos")}</h2>
               <ImageField name="heroImage" label="Top (hero) photo" value={v.heroImage} />
+              {input("introVideo", "Intro video (2nd section of the home page)", "Link to an .mp4 file, e.g. /media/oser-intro.mp4. Empty hides the section.")}
+              <ImageField name="introPoster" label="Intro video cover photo" value={v.introPoster} />
               <ImageField name="complimentaryImage" label="Free extras section photo" value={v.complimentaryImage} />
               <ImageField name="balloonImage" label="Hot air balloon section photo" value={v.balloonImage} />
               <ImageField name="aboutImage" label="About page photo" value={v.aboutImage} />

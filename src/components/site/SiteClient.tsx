@@ -398,3 +398,41 @@ export function ContactForm({ locale, labels }: { locale: string; labels: Labels
     </form>
   );
 }
+
+/** Muted autoplay video that plays only while on screen, with a sound toggle. */
+export function IntroVideo({ src, poster, labels }: { src: string; poster?: string; labels: { mute: string; unmute: string } }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [muted, setMuted] = useState(true);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) v.play().catch(() => {});
+        else v.pause();
+      },
+      { threshold: 0.25 },
+    );
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+  const toggle = () => {
+    const v = ref.current;
+    if (!v) return;
+    v.muted = !v.muted;
+    if (!v.muted) {
+      v.currentTime = 0;
+      v.play().catch(() => {});
+    }
+    setMuted(v.muted);
+  };
+  return (
+    <div className="vid-card">
+      <video ref={ref} src={src} poster={poster || undefined} muted loop playsInline preload="metadata" />
+      <button type="button" className="vid-sound" onClick={toggle} aria-label={muted ? labels.unmute : labels.mute}>
+        <svg aria-hidden="true"><use href={muted ? "#i-sound-off" : "#i-sound-on"} /></svg>
+        <span>{muted ? labels.unmute : labels.mute}</span>
+      </button>
+    </div>
+  );
+}
