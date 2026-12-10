@@ -12,6 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...site.packages.map((p) => `/packages/${p.slug}`),
     ...site.experiences.map((e) => `/experiences/${e.slug}`),
     ...site.posts.map((p) => `/blog/${p.slug}`),
+    ...site.pages.map((p) => `/policies/${p.slug}`),
   ];
   return paths.map((path) => ({
     url: `${base}/en${path}`,

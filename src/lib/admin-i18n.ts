@@ -252,7 +252,8 @@ const AR: Record<string, string> = {
   "Brand, contact details, social links and main photos.": "العلامة التجارية وبيانات التواصل وروابط التواصل الاجتماعي والصور الرئيسية.",
   Brand: "العلامة التجارية",
   "Brand name": "اسم العلامة",
-  "Shown in the logo, footer and browser tab, e.g. Amun Tours": "يظهر في الشعار وأسفل الموقع وتبويب المتصفح، مثل Amun Tours",
+  "First word is the big name in the logo, the rest goes under it. e.g. Oser Tours": "الكلمة الأولى هي الاسم الكبير في الشعار، والباقي يظهر تحتها. مثال: Oser Tours",
+  "Show the second word (e.g. TOURS) under the name in the logo": "إظهار الكلمة الثانية (مثل TOURS) تحت الاسم في الشعار",
   "Footer credit": "نص حقوق التصميم",
   "Small text at the bottom right. Leave empty to hide.": "نص صغير أسفل الموقع. اتركه فارغاً لإخفائه.",
   "Currency for prices": "عملة الأسعار",
@@ -291,6 +292,18 @@ const AR: Record<string, string> = {
   "Add user": "إضافة مستخدم",
   "At least 8 characters": "8 أحرف على الأقل",
   "Language": "اللغة",
+  "Policies & pages": "السياسات والصفحات",
+  "Privacy, terms, booking & cancellation… Shown in the website footer.": "الخصوصية والشروط والحجز والإلغاء… تظهر في أسفل الموقع.",
+  "+ Add page": "+ إضافة صفحة",
+  "The starting texts are samples. Have them checked by a lawyer before the website goes live.": "النصوص المبدئية نماذج فقط. راجعها مع محامٍ قبل إطلاق الموقع.",
+  Link: "الرابط",
+  "← Policies & pages": "→ السياسات والصفحات",
+  "New page": "صفحة جديدة",
+  "Edit page": "تعديل الصفحة",
+  Text: "النص",
+  "Show link in the footer": "إظهار الرابط أسفل الموقع",
+  "Save page": "حفظ الصفحة",
+  "Delete page": "حذف الصفحة",
 };
 
 export function translate(lang: AdminLang, text: string) {

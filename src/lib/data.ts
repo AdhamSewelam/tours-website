@@ -22,7 +22,7 @@ async function loadContent(): Promise<Record<string, Record<string, string>>> {
 }
 
 async function loadSite() {
-  const [settings, content, packages, experiences, extras, gallery, faqs, posts] = await Promise.all([
+  const [settings, content, packages, experiences, extras, gallery, faqs, posts, pages] = await Promise.all([
     loadSettings(),
     loadContent(),
     db.select().from(s.packages).where(eq(s.packages.active, true)).orderBy(asc(s.packages.sort), asc(s.packages.id)),
@@ -31,6 +31,7 @@ async function loadSite() {
     db.select().from(s.gallery).where(eq(s.gallery.active, true)).orderBy(asc(s.gallery.sort), asc(s.gallery.id)),
     db.select().from(s.faqs).where(eq(s.faqs.active, true)).orderBy(asc(s.faqs.sort), asc(s.faqs.id)),
     db.select().from(s.posts).where(eq(s.posts.status, "published")).orderBy(desc(s.posts.publishedAt), desc(s.posts.id)),
+    db.select().from(s.sitePages).where(eq(s.sitePages.active, true)).orderBy(asc(s.sitePages.sort), asc(s.sitePages.id)),
   ]);
   return {
     settings,
@@ -41,6 +42,7 @@ async function loadSite() {
     extras,
     gallery,
     faqs,
+    pages: pages.map((p) => ({ ...p, updatedAt: new Date(p.updatedAt).toISOString() })),
     // unstable_cache serialises to JSON, so keep dates as ISO strings
     posts: posts.map((p) => ({ ...p, publishedAt: p.publishedAt ? new Date(p.publishedAt).toISOString() : null, updatedAt: new Date(p.updatedAt).toISOString() })),
   };

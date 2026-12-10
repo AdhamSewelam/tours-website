@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   const site = await getSite();
   const t = makeT(site.content, locale);
-  const brand = site.settings.brandName || "Egypt Tours";
+  const brand = site.settings.brandName || "Oser Tours";
   return {
     metadataBase: new URL(siteUrl()),
     title: { default: `${brand} — ${t("hero.eyebrow")}`, template: `%s · ${brand}` },
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 const LABEL_KEYS = [
   "nav.home", "nav.packages", "nav.experiences", "nav.about", "nav.blog", "nav.contact", "bookNow",
-  "m.title", "m.text", "m.pkg", "m.name", "m.date", "m.guests", "m.email", "m.message", "m.send",
+  "m.title", "m.text", "m.pkg", "m.name", "m.date", "m.guests", "m.email", "m.message", "m.send", "m.agree", "m.agreeLink",
   "toast.sent", "form.error.invalid", "form.error.rate", "form.error.server",
 ];
 
@@ -54,7 +54,7 @@ export default async function SiteLayout({ children, params }: { children: React
       </head>
       <body>
         <IconSprite />
-        <Header locale={locale} brand={{ name: site.settings.brandName || t("brand"), sub: t("brandSub") }} labels={labels} />
+        <Header locale={locale} brand={{ name: site.settings.brandName || "Oser Tours", showSub: site.settings.logoShowSub !== "0" }} labels={labels} />
         {children}
         <Footer site={site} locale={locale} t={t} />
         <BookingModal locale={locale} options={bookingOptions} labels={labels} />

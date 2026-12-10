@@ -181,7 +181,11 @@
   "d.otherExperiences": "More experiences",
   "d.duration": "Duration",
   "d.location": "Location",
-  "d.priceOnRequest": "Price on request"
+  "d.priceOnRequest": "Price on request",
+  "foot.legal": "Policies",
+  "pol.updated": "Last updated:",
+  "m.agree": "By sending, you agree to our",
+  "m.agreeLink": "booking terms"
  },
  "ar": {
   "brand": "شعارك هنا",
@@ -365,7 +369,11 @@
   "d.otherExperiences": "تجارب أخرى",
   "d.duration": "المدة",
   "d.location": "المكان",
-  "d.priceOnRequest": "السعر عند الطلب"
+  "d.priceOnRequest": "السعر عند الطلب",
+  "foot.legal": "السياسات",
+  "pol.updated": "آخر تحديث:",
+  "m.agree": "بإرسال الطلب، أنت توافق على",
+  "m.agreeLink": "شروط الحجز"
  },
  "de": {
   "brand": "Ihr Logo",
@@ -549,7 +557,11 @@
   "d.otherExperiences": "Weitere Erlebnisse",
   "d.duration": "Dauer",
   "d.location": "Ort",
-  "d.priceOnRequest": "Preis auf Anfrage"
+  "d.priceOnRequest": "Preis auf Anfrage",
+  "foot.legal": "Richtlinien",
+  "pol.updated": "Zuletzt aktualisiert:",
+  "m.agree": "Mit dem Absenden akzeptieren Sie unsere",
+  "m.agreeLink": "Buchungsbedingungen"
  },
  "fr": {
   "brand": "Votre logo",
@@ -733,7 +745,11 @@
   "d.otherExperiences": "Autres expériences",
   "d.duration": "Durée",
   "d.location": "Lieu",
-  "d.priceOnRequest": "Prix sur demande"
+  "d.priceOnRequest": "Prix sur demande",
+  "foot.legal": "Politiques",
+  "pol.updated": "Dernière mise à jour :",
+  "m.agree": "En envoyant, vous acceptez nos",
+  "m.agreeLink": "conditions de réservation"
  },
  "zh": {
   "brand": "您的标志",
@@ -917,7 +933,11 @@
   "d.otherExperiences": "更多体验",
   "d.duration": "时长",
   "d.location": "地点",
-  "d.priceOnRequest": "价格面议"
+  "d.priceOnRequest": "价格面议",
+  "foot.legal": "政策条款",
+  "pol.updated": "最近更新：",
+  "m.agree": "提交即表示您同意我们的",
+  "m.agreeLink": "预订条款"
  },
  "it": {
   "brand": "Il tuo logo",
@@ -1101,6 +1121,10 @@
   "d.otherExperiences": "Altre esperienze",
   "d.duration": "Durata",
   "d.location": "Luogo",
-  "d.priceOnRequest": "Prezzo su richiesta"
+  "d.priceOnRequest": "Prezzo su richiesta",
+  "foot.legal": "Informative",
+  "pol.updated": "Ultimo aggiornamento:",
+  "m.agree": "Inviando accetti i nostri",
+  "m.agreeLink": "termini di prenotazione"
  }
 }

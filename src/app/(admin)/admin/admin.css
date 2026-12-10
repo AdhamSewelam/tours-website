@@ -77,3 +77,13 @@ html[dir="rtl"] .shell{background:linear-gradient(270deg,var(--nile) 240px,trans
 html[dir="rtl"] th{letter-spacing:0}
 @media (max-width:860px){html[dir="rtl"] .shell{background:none}}
 html[dir="rtl"] td,html[dir="rtl"] td p,html[dir="rtl"] textarea,html[dir="rtl"] .content-table td{unicode-bidi:plaintext}
+
+.side-brand{display:grid;gap:.5rem;justify-items:start;padding:.3rem .5rem .6rem;color:#F5EFE4;--logo-sun:#F0C9A8;--logo-sub:#F0C9A8}
+.side-brand small{opacity:.6;font-size:.75rem}
+.brand{display:inline-flex;align-items:center;gap:calc(var(--logo-size) * .3)}
+.brand .logo-svg{flex-shrink:0;display:block}
+.brand-divider{width:1px;height:calc(var(--logo-size) * .72);background:currentColor;opacity:.3}
+.brand-word{display:inline-flex;flex-direction:column;align-items:center;gap:calc(var(--logo-size) * .1)}
+.brand-name{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:calc(var(--logo-size) * .62);line-height:.9;letter-spacing:.22em;margin-inline-end:-.22em;text-transform:uppercase}
+.brand-sub{font-family:Inter,system-ui,sans-serif;font-weight:500;font-size:max(8px,calc(var(--logo-size) * .2));letter-spacing:.46em;margin-inline-end:-.46em;color:var(--logo-sub,#B0643A);text-transform:uppercase;line-height:1}
+.login-logo{color:var(--nile);--logo-sun:#B0643A;--logo-sub:#B0643A;margin-bottom:1.4rem}

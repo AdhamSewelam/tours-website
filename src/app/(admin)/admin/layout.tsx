@@ -7,6 +7,7 @@ import { logout } from "./actions";
 import { SideNav } from "@/components/admin/SideNav";
 import { AdminLangProvider } from "@/components/admin/AdminLang";
 import { LangSwitch } from "@/components/admin/LangSwitch";
+import { Logo } from "@/components/Logo";
 import "./admin.css";
 
 export const metadata: Metadata = { title: "Dashboard", robots: { index: false, follow: false } };
@@ -21,6 +22,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!session) {
     return (
       <html lang={lang} dir={dir}>
+        <head>
+          {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+          <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" />
+        </head>
         <body>
           <AdminLangProvider lang={lang}>
             <div className="login-lang"><LangSwitch /></div>
@@ -36,12 +41,16 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <html lang={lang} dir={dir}>
+      <head>
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" />
+      </head>
       <body>
         <AdminLangProvider lang={lang}>
           <div className="shell">
             <aside className="side">
-              <div className="brand">
-                {brand}
+              <div className="side-brand">
+                <Logo brandName={brand} showSub size={40} />
                 <small>{t("Dashboard")}</small>
               </div>
               <SideNav isAdmin={session.role === "admin"} newBookings={Number(newBookings)} />

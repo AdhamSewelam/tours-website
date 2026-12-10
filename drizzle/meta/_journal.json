@@ -15,6 +15,13 @@
       "when": 1796639437620,
       "tag": "0001_pages",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1796912059841,
+      "tag": "0002_policies",
+      "breakpoints": true
     }
   ]
 }

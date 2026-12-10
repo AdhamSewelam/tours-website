@@ -4,6 +4,7 @@ import { formatPrice, formatDate } from "@/lib/data";
 import { pick, pickList, LOCALES } from "@/lib/i18n";
 import { Icon } from "./Icons";
 import { LangLink } from "./SiteClient";
+import { Logo } from "@/components/Logo";
 
 type T = (key: string) => string;
 type Pkg = SiteData["packages"][number];
@@ -250,9 +251,8 @@ export function Footer({ site, locale, t }: { site: SiteData; locale: string; t:
       <div className="container">
         <div className="foot-grid foot-grid-5">
           <div>
-            <Link href={L("")} className="logo">
-              <span className="logo-mark"><Icon name="pyr" /></span>
-              <span className="logo-text">{brandName}<small>{t("brandSub")}</small></span>
+            <Link href={L("")} className="logo" aria-label={brandName}>
+              <Logo brandName={brandName} showSub={settings.logoShowSub !== "0"} size={56} />
             </Link>
             <p style={{ fontSize: ".9rem", maxWidth: "34ch" }}>{t("foot.about")}</p>
             {socials.length > 0 && (
@@ -278,6 +278,9 @@ export function Footer({ site, locale, t }: { site: SiteData; locale: string; t:
               <li><Link href={L("/about")}>{t("nav.about")}</Link></li>
               <li><Link href={L("/faq")}>{t("nav.faq")}</Link></li>
               <li><Link href={L("/contact")}>{t("nav.contact")}</Link></li>
+              {site.pages.filter((p) => p.inFooter).map((p) => (
+                <li key={p.id}><Link href={L(`/policies/${p.slug}`)}>{pick(p.i18n, locale, "title")}</Link></li>
+              ))}
             </ul>
           </div>
           <div>

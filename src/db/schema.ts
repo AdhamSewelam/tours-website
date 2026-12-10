@@ -34,6 +34,7 @@ export type ExtraFields = "title" | "description" | "note";
 export type GalleryFields = "caption";
 export type FaqFields = "question" | "answer";
 export type PostFields = "title" | "excerpt" | "body";
+export type SitePageFields = "title" | "body";
 
 /** One itinerary day per entry, per language. */
 export type ItineraryDay = { title: string; text: string };
@@ -147,6 +148,21 @@ export const posts = mysqlTable(
   (t) => [uniqueIndex("posts_slug_uq").on(t.slug), index("posts_status_idx").on(t.status, t.publishedAt)],
 );
 
+/** Policy and info pages: privacy, terms, cancellation, cookies… */
+export const sitePages = mysqlTable(
+  "site_pages",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    slug: varchar("slug", { length: 80 }).notNull(),
+    i18n: jsonCol<I18nFields<SitePageFields>>("i18n").notNull(),
+    inFooter: boolean("in_footer").notNull().default(true),
+    sort: int("sort").notNull().default(0),
+    active: boolean("active").notNull().default(true),
+    updatedAt: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
+  },
+  (t) => [uniqueIndex("site_pages_slug_uq").on(t.slug)],
+);
+
 export const bookings = mysqlTable(
   "bookings",
   {
@@ -173,3 +189,4 @@ export type GalleryItem = typeof gallery.$inferSelect;
 export type Booking = typeof bookings.$inferSelect;
 export type Faq = typeof faqs.$inferSelect;
 export type Post = typeof posts.$inferSelect;
+export type SitePage = typeof sitePages.$inferSelect;

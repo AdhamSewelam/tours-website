@@ -9,7 +9,7 @@ import { db, schema as s } from "@/db";
 import { signSession, cookieOptions, SESSION_COOKIE } from "@/lib/auth";
 import { requireSession, refreshSite, readI18n, readLists, readItinerary, readPhotos, str, num, bool } from "@/lib/admin";
 import { LOCALE_CODES } from "@/lib/i18n";
-import { SETTING_KEYS } from "@/lib/admin-constants";
+import { SETTING_KEYS, BOOL_SETTINGS } from "@/lib/admin-constants";
 import { ADMIN_LANG_COOKIE } from "@/lib/admin-i18n";
 
 /* ---------------- Auth ---------------- */
@@ -203,7 +203,7 @@ export async function saveContent(fd: FormData) {
 export async function saveSettings(fd: FormData) {
   await requireSession("admin");
   for (const key of SETTING_KEYS) {
-    const value = key === "showPrototypeBanner" ? (bool(fd, key) ? "1" : "0") : str(fd, key);
+    const value = BOOL_SETTINGS.includes(key) ? (bool(fd, key) ? "1" : "0") : str(fd, key);
     await db.insert(s.settings).values({ key, value }).onDuplicateKeyUpdate({ set: { value } });
   }
   refreshSite();
@@ -319,4 +319,33 @@ export async function setAdminLang(fd: FormData) {
   (await cookies()).set(ADMIN_LANG_COOKIE, lang, { path: "/", maxAge: 31536000, sameSite: "lax" });
   const back = str(fd, "back");
   redirect(back.startsWith("/admin") ? back : "/admin");
+}
+
+/* ---------------- Policies & pages ---------------- */
+
+export async function saveSitePage(fd: FormData) {
+  await requireSession();
+  const id = num(fd, "id");
+  const i18n = readI18n(fd, ["title", "body"] as const);
+  if (!i18n.en?.title) redirect(`/admin/policies/${id || "new"}?error=title`);
+  const slug =
+    (str(fd, "slug") || i18n.en!.title!)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 70) || `page-${Date.now()}`;
+  const [dupe] = await db.select({ id: s.sitePages.id }).from(s.sitePages).where(and(eq(s.sitePages.slug, slug), ne(s.sitePages.id, id || 0)));
+  if (dupe) redirect(`/admin/policies/${id || "new"}?error=slug`);
+  const values = { slug, i18n, inFooter: bool(fd, "inFooter"), sort: num(fd, "sort"), active: bool(fd, "active") };
+  if (id) await db.update(s.sitePages).set(values).where(eq(s.sitePages.id, id));
+  else await db.insert(s.sitePages).values(values);
+  refreshSite();
+  redirect("/admin/policies?saved=1");
+}
+
+export async function deleteSitePage(fd: FormData) {
+  await requireSession("admin");
+  await db.delete(s.sitePages).where(eq(s.sitePages.id, num(fd, "id")));
+  refreshSite();
+  redirect("/admin/policies?deleted=1");
 }

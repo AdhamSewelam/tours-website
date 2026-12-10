@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createBooking } from "@/app/(site)/[locale]/actions";
 import { LOCALES } from "@/lib/i18n";
+import { Logo } from "@/components/Logo";
 
 type Labels = Record<string, string>;
 
@@ -15,7 +16,7 @@ export function Header({
   labels,
 }: {
   locale: string;
-  brand: { name: string; sub: string };
+  brand: { name: string; showSub: boolean };
   labels: Labels;
 }) {
   const [scrolled, setScrolled] = useState(false);
@@ -55,13 +56,7 @@ export function Header({
     <header className={`nav${scrolled ? " scrolled" : ""}${menu ? " menu-open" : ""}`} id="nav">
       <div className="container nav-inner">
         <Link href={`/${locale}`} className="logo" aria-label={brand.name}>
-          <span className="logo-mark">
-            <svg><use href="#i-pyr" /></svg>
-          </span>
-          <span className="logo-text">
-            {brand.name}
-            <small>{brand.sub}</small>
-          </span>
+          <Logo brandName={brand.name} showSub={brand.showSub} size={46} />
         </Link>
         <ul className={`nav-links${menu ? " open" : ""}`}>
           {links.map(([href, label]) => (
@@ -345,6 +340,9 @@ export function BookingModal({
               </label>
             </div>
             {error && <p className="form-error" role="alert">{error}</p>}
+            <p className="form-agree">
+              {labels["m.agree"]} <a href={`/${locale}/policies/booking-cancellation`} target="_blank" rel="noopener">{labels["m.agreeLink"]}</a>.
+            </p>
             <button className="btn btn-primary" type="submit" disabled={busy}>
               {labels["m.send"]}
             </button>

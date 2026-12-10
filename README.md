@@ -62,6 +62,18 @@ Dashboard: <http://localhost:3000/admin> with `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
 
 `npm run db:setup` is safe to run again: it adds new tables and any missing texts, and never overwrites what you edited in the dashboard. **Run it again after every update you pull from GitHub.**
 
+### Demo content
+
+A fresh database is filled with **Oser Tours demo content**: 4 packages with prices ($260–$1,690), itineraries and included / not included; 6 experiences (felucca free, Nile cruise $480, balloon $95, Karnak & Luxor $65, Abu Simbel $140, Giza $55); free extras (felucca, 2 bottles of water per person per day, hotel pick-up); gallery, FAQ, 3 travel guides and 4 policies. Packages, experiences, FAQ, guides and policies are in English + Arabic (other languages show English until you translate them in the dashboard).
+
+Already have a database with the old prototype content? Replace it with the demo content (bookings and users are kept):
+
+```bash
+npm run db:demo -- --yes
+```
+
+Everything is sample text and prices: change it in the dashboard before launch.
+
 Create another admin or reset a forgotten password:
 
 ```bash
@@ -93,7 +105,8 @@ The tables must already exist (step 2 above run once against the Hostinger datab
 | FAQ | Questions and answers on the FAQ page |
 | Travel guides | Write, publish or hide articles |
 | Site texts | Every heading, button and sentence, in all 6 languages. Empty = shows English |
-| Settings *(admins)* | Brand name, contact details, social links, main photos, balloon price, prototype banner |
+| Policies & pages | Booking & cancellation, terms, privacy, cookies… shown in the footer at `/policies/<link>`. Add your own pages too. **Samples: have them checked by a lawyer** |
+| Settings *(admins)* | Brand name (first word = big logo text, the rest = small word under it, e.g. "Oser Tours"), show/hide the small word, contact details, social links, main photos, balloon price, prototype banner |
 | Users *(admins)* | Add admins/editors, reset passwords, disable accounts |
 
 Edits appear on the website immediately after saving.

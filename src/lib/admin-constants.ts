@@ -1,8 +1,10 @@
 export const SETTING_KEYS = [
-  "brandName", "footerCredit", "showPrototypeBanner", "currency",
+  "brandName", "logoShowSub", "footerCredit", "showPrototypeBanner", "currency",
   "heroImage", "complimentaryImage", "balloonImage", "aboutImage", "balloonPrice", "mapQuery",
   "phone", "whatsapp", "email", "address", "instagram", "facebook", "tiktok",
 ] as const;
+
+export const BOOL_SETTINGS = ["showPrototypeBanner", "logoShowSub"];
 
 /** Groups of site texts shown on the "Site texts" page, by key prefix. */
 export const CONTENT_SECTIONS: { id: string; label: string; prefixes: string[] }[] = [
@@ -14,7 +16,7 @@ export const CONTENT_SECTIONS: { id: string; label: string; prefixes: string[] }
   { id: "balloon", label: "Hot air balloon section", prefixes: ["bal.", "priceTbc"] },
   { id: "why", label: "Why travel with us", prefixes: ["why."] },
   { id: "gallery", label: "Gallery & call to action", prefixes: ["gal.", "cta."] },
-  { id: "footer", label: "Footer", prefixes: ["foot."] },
+  { id: "footer", label: "Footer", prefixes: ["foot.", "pol."] },
   { id: "pages", label: "Page titles", prefixes: ["pg.", "gallery.", "blog."] },
   { id: "about", label: "About page", prefixes: ["about."] },
   { id: "contact", label: "Contact & FAQ pages", prefixes: ["contact.", "faq."] },
