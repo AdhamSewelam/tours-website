@@ -249,7 +249,7 @@ footer .ph{background:rgba(240,201,168,.1);color:#f0c9a8;border-color:rgba(240,2
 .foot-lang{display:flex;flex-wrap:wrap;gap:.5rem}
 .foot-lang a{font-size:.82rem;padding:.4rem .75rem;border-radius:99px;border:1px solid rgba(255,255,255,.18)}
 .foot-lang a[aria-current="true"]{background:#f0c9a8;color:var(--nile);border-color:#f0c9a8;font-weight:600}
-.foot-bottom{border-top:1px solid rgba(255,255,255,.1);margin-top:3.5rem;padding-top:1.6rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:.82rem}
+.foot-bottom{border-top:1px solid rgba(255,255,255,.1);margin-top:3.5rem;padding-top:1.6rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:.82rem;padding-inline-end:72px}
 .modal{position:fixed;inset:0;z-index:90;background:rgba(10,20,22,.6);backdrop-filter:blur(4px);display:grid;place-items:center;padding:1.2rem;opacity:0;visibility:hidden;transition:.3s}
 .modal.open{opacity:1;visibility:visible}
 .modal-box{background:var(--white);border-radius:22px;width:min(520px,100%);padding:2.2rem;position:relative;transform:translateY(20px);transition:transform .4s var(--ease);max-height:90vh;overflow:auto}
@@ -307,7 +307,8 @@ footer .ph{background:rgba(240,201,168,.1);color:#f0c9a8;border-color:rgba(240,2
 .contact-link{color:inherit}
 .contact-link:hover{color:#f0c9a8}
 .field textarea{font:inherit;padding:.8rem 1rem;border-radius:12px;border:1px solid var(--line);background:var(--sand);color:var(--ink);min-height:84px;resize:vertical}
-.hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
+.hp{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;opacity:0;pointer-events:none}
+.hp *{width:1px!important;min-width:0!important;padding:0!important;border:0!important}
 .form-error{color:#a33;font-size:.85rem;margin:.2rem 0 .6rem}
 .btn[disabled]{opacity:.6;cursor:wait}
 .g.normal{}
@@ -399,7 +400,7 @@ html[lang="ar"] .timeline .day{letter-spacing:0}
 .about-visual{aspect-ratio:4/5;border-radius:var(--radius);overflow:hidden;position:relative}
 .about-visual .media{position:absolute;inset:0}
 /* contact */
-.contact-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:2rem;align-items:start}
+.contact-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:2rem;align-items:start}
 .card-box{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:2rem;margin-bottom:1.5rem}
 .card-box h2{font-size:1.7rem;margin-top:0}
 .contact-form .btn{width:100%}
@@ -432,7 +433,7 @@ html[lang="ar"] .timeline .day{letter-spacing:0}
 /* footer with 5 columns */
 .foot-grid-5{grid-template-columns:1.5fr 1fr 1fr 1.2fr 1.2fr}
 @media (max-width:1080px){.foot-grid-5{grid-template-columns:1fr 1fr}.exp-grid-3,.post-grid{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:920px){.detail-grid,.about-grid,.contact-grid{grid-template-columns:1fr}.book-card{position:static;order:-1}.inc-grid{grid-template-columns:1fr}.photo-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:920px){.detail-grid,.about-grid,.contact-grid{grid-template-columns:minmax(0,1fr)}.book-card{position:static;order:-1}.inc-grid{grid-template-columns:1fr}.photo-grid{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:640px){.exp-grid-3,.post-grid,.foot-grid-5{grid-template-columns:1fr}.page-hero-content{padding-block:7rem 2.5rem}}
 
 /* ---------- brand logo ---------- */
@@ -457,3 +458,9 @@ html[lang="ar"] .brand-name,html[lang="zh"] .brand-name{font-family:"Cormorant G
 @media (max-width:920px){.policy-grid{grid-template-columns:1fr}.policy-side{position:static}}
 .foot-credit a{color:inherit;font-weight:600;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:1px}
 .foot-credit a:hover{color:var(--peach,#F0C9A8)}
+.foot-contact{display:flex;align-items:flex-start;gap:.6rem}
+.foot-contact>svg{width:17px;height:17px;flex:none;margin-top:.2rem;color:#F0C9A8;opacity:.85}
+.wa-float{position:fixed;bottom:22px;inset-inline-end:22px;z-index:60;width:56px;height:56px;border-radius:50%;background:#25D366;color:#fff;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .2s}
+.wa-float:hover{transform:scale(1.07)}
+.wa-float svg{width:28px;height:28px}
+@media (max-width:640px){.wa-float{width:50px;height:50px;bottom:16px;inset-inline-end:16px}}

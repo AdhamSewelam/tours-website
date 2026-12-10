@@ -13,11 +13,12 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
   const { locale, site, t } = await loadPage(params);
   const { settings } = site;
   const wa = settings.whatsapp ? `https://wa.me/${settings.whatsapp.replace(/\D/g, "")}` : "";
+  const samePhone = !!settings.phone && settings.phone.replace(/\D/g, "") === (settings.whatsapp || "").replace(/\D/g, "");
   const rows = [
-    { icon: "info", key: "foot.phone", value: settings.phone, href: settings.phone ? `tel:${settings.phone.replace(/\s/g, "")}` : "" },
+    ...(samePhone || !settings.phone ? [] : [{ icon: "phone", key: "foot.phone", value: settings.phone, href: settings.phone ? `tel:${settings.phone.replace(/\s/g, "")}` : "" }]),
     { icon: "wa", key: "foot.wa", value: settings.whatsapp, href: wa },
-    { icon: "tag", key: "foot.email", value: settings.email, href: settings.email ? `mailto:${settings.email}` : "" },
-    { icon: "compass", key: "foot.addr", value: settings.address, href: "" },
+    { icon: "mail", key: "foot.email", value: settings.email, href: settings.email ? `mailto:${settings.email}` : "" },
+    ...(settings.address ? [{ icon: "pin", key: "foot.addr", value: settings.address, href: "" }] : []),
     ...(settings.instagram
       ? [{ icon: "ig", key: "foot.ig", value: "@" + settings.instagram.replace(/\/+$/, "").split("/").pop(), href: settings.instagram }]
       : []),

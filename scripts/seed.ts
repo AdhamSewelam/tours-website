@@ -11,7 +11,7 @@ import bcrypt from "bcryptjs";
 import { sql } from "drizzle-orm";
 import * as s from "../src/db/schema";
 import T from "./seed-data/translations.json";
-import { loadDemo, count } from "./demo-load";
+import { loadDemo, count, upgradeContacts } from "./demo-load";
 
 type Dict = Record<string, string>;
 const tr = T as Record<string, Dict>;
@@ -30,6 +30,7 @@ async function main() {
   // Demo packages, experiences, extras, gallery, FAQ, guides, policies, settings
   // and demo texts (only into empty tables / missing keys).
   await loadDemo(db, false);
+  await upgradeContacts(db);
 
   // Texts: add any missing key/language (never overwrites edits made in the dashboard).
   {

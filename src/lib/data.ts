@@ -48,8 +48,8 @@ async function loadSite() {
   };
 }
 
-/** Cached for 5 minutes; every dashboard save calls revalidateTag(SITE_TAG). */
-export const getSite = unstable_cache(loadSite, ["site-data"], { tags: [SITE_TAG], revalidate: 300 });
+/** Cached for 1 minute; every dashboard save calls revalidateTag(SITE_TAG). */
+export const getSite = unstable_cache(loadSite, ["site-data"], { tags: [SITE_TAG], revalidate: 60 });
 
 export type SiteData = Awaited<ReturnType<typeof loadSite>>;
 

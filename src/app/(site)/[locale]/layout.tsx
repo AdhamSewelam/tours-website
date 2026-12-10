@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LOCALES, isLocale, localeInfo, pick } from "@/lib/i18n";
 import { getSite, makeT, siteUrl } from "@/lib/data";
-import { IconSprite } from "@/components/site/Icons";
+import { IconSprite, Icon } from "@/components/site/Icons";
 import { Header, PageEffects, BookingModal } from "@/components/site/SiteClient";
 import { Footer } from "@/components/site/parts";
 import "../site.css";
@@ -57,6 +57,11 @@ export default async function SiteLayout({ children, params }: { children: React
         <Header locale={locale} brand={{ name: site.settings.brandName || "Oser Tours", showSub: site.settings.logoShowSub !== "0" }} labels={labels} />
         {children}
         <Footer site={site} locale={locale} t={t} />
+        {site.settings.whatsapp && (
+          <a className="wa-float" href={`https://wa.me/${site.settings.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+            <Icon name="wa" />
+          </a>
+        )}
         <BookingModal locale={locale} options={bookingOptions} labels={labels} />
         <PageEffects />
       </body>

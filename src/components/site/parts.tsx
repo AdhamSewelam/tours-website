@@ -233,12 +233,15 @@ export function Footer({ site, locale, t }: { site: SiteData; locale: string; t:
   const { settings } = site;
   const brandName = settings.brandName || t("brand");
   const wa = settings.whatsapp ? `https://wa.me/${settings.whatsapp.replace(/\D/g, "")}` : "";
+  const igHandle = settings.instagram ? "@" + settings.instagram.replace(/\/+$/, "").split("/").pop() : "";
+  const samePhone = !!settings.phone && settings.phone.replace(/\D/g, "") === (settings.whatsapp || "").replace(/\D/g, "");
   const contacts = [
-    { key: "foot.phone", value: settings.phone, href: settings.phone ? `tel:${settings.phone.replace(/\s/g, "")}` : undefined },
-    { key: "foot.wa", value: settings.whatsapp, href: wa || undefined },
-    { key: "foot.email", value: settings.email, href: settings.email ? `mailto:${settings.email}` : undefined },
-    { key: "foot.addr", value: settings.address },
-  ];
+    { key: "foot.phone", icon: "phone", value: samePhone ? "" : settings.phone, href: settings.phone ? `tel:${settings.phone.replace(/\s/g, "")}` : undefined, hide: samePhone },
+    { key: "foot.wa", icon: "wa", value: settings.whatsapp, href: wa || undefined },
+    { key: "foot.email", icon: "mail", value: settings.email, href: settings.email ? `mailto:${settings.email}` : undefined },
+    { key: "foot.ig", icon: "ig", value: igHandle, href: settings.instagram || undefined, hide: !settings.instagram },
+    { key: "foot.addr", icon: "pin", value: settings.address, hide: !settings.address },
+  ].filter((c) => !c.hide);
   const socials = [
     { icon: "ig", url: settings.instagram, label: "Instagram" },
     { icon: "fb", url: settings.facebook, label: "Facebook" },
@@ -287,8 +290,9 @@ export function Footer({ site, locale, t }: { site: SiteData; locale: string; t:
             <h4>{t("nav.contact")}</h4>
             <ul>
               {contacts.map((c) => (
-                <li key={c.key}>
-                  {c.value ? (c.href ? <a className="contact-link" href={c.href} dir="ltr">{c.value}</a> : <span>{c.value}</span>) : <span className="ph">{t(c.key)}</span>}
+                <li key={c.key} className="foot-contact">
+                  <Icon name={c.icon} />
+                  {c.value ? (c.href ? <a className="contact-link" href={c.href} dir="ltr" {...(c.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{c.value}</a> : <span>{c.value}</span>) : <span className="ph">{t(c.key)}</span>}
                 </li>
               ))}
             </ul>
