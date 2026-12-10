@@ -69,14 +69,4 @@ export async function loadDemo(db: DB, replace: boolean) {
     }
 }
 
-/** Contact settings still holding sample/placeholder values get the real ones. Real edits are kept. */
-const PLACEHOLDERS = ["", "+20 100 000 0000", "+20 10 0000 0000", "hello@osertours.com", "https://instagram.com/osertours", "https://facebook.com/osertours", "Corniche El Nil, Luxor, Egypt", "Luxor Temple, Luxor, Egypt"];
-export async function upgradeContacts(db: DB) {
-  for (const key of ["phone", "whatsapp", "email", "instagram", "facebook", "tiktok", "address", "mapQuery"]) {
-    const [rows] = (await db.execute(sql`SELECT value FROM settings WHERE \`key\` = ${key}`)) as unknown as [{ value: string | null }[]];
-    const current = rows[0]?.value ?? "";
-    const value = SETTINGS[key] ?? "";
-    if (current !== value && PLACEHOLDERS.includes(current))
-      await db.insert(s.settings).values({ key, value }).onDuplicateKeyUpdate({ set: { value } });
-  }
-}
+export { runUpgrades as upgradeContacts } from "../src/lib/site-upgrades";

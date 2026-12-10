@@ -177,6 +177,12 @@ export function CompareTable({ packages, locale, t, currency }: { packages: Pkg[
  * Plain-text formatter for long texts written in the dashboard:
  * blank line = new paragraph, "## " = heading, lines starting with "- " = list.
  */
+/** **bold** inside a line. */
+function inline(text: string) {
+  const parts = text.split(/\*\*(.+?)\*\*/g);
+  return parts.map((p, i) => (i % 2 ? <strong key={i}>{p}</strong> : p));
+}
+
 export function RichText({ text, className = "prose" }: { text: string; className?: string }) {
   if (!text) return null;
   const blocks = text.replace(/\r/g, "").split(/\n{2,}/);
@@ -189,11 +195,11 @@ export function RichText({ text, className = "prose" }: { text: string; classNam
         let list: string[] = [];
         let para: string[] = [];
         const flushList = () => {
-          if (list.length) out.push(<ul key={`u${out.length}`}>{list.map((x, j) => <li key={j}>{x}</li>)}</ul>);
+          if (list.length) out.push(<ul key={`u${out.length}`}>{list.map((x, j) => <li key={j}>{inline(x)}</li>)}</ul>);
           list = [];
         };
         const flushPara = () => {
-          if (para.length) out.push(<p key={`p${out.length}`}>{para.map((x, j) => <span key={j}>{j > 0 && <br />}{x}</span>)}</p>);
+          if (para.length) out.push(<p key={`p${out.length}`}>{para.map((x, j) => <span key={j}>{j > 0 && <br />}{inline(x)}</span>)}</p>);
           para = [];
         };
         for (const l of lines) {
@@ -244,9 +250,10 @@ export function Footer({ site, locale, t }: { site: SiteData; locale: string; t:
   ].filter((c) => !c.hide);
   const socials = [
     { icon: "ig", url: settings.instagram, label: "Instagram" },
+    { icon: "wa", url: wa, label: "WhatsApp" },
+    { icon: "mail", url: settings.email ? `mailto:${settings.email}` : "", label: "Email" },
     { icon: "fb", url: settings.facebook, label: "Facebook" },
     { icon: "tt", url: settings.tiktok, label: "TikTok" },
-    { icon: "wa", url: wa, label: "WhatsApp" },
   ].filter((s) => s.url);
   const L = (path: string) => `/${locale}${path}`;
   return (
@@ -261,7 +268,7 @@ export function Footer({ site, locale, t }: { site: SiteData; locale: string; t:
             {socials.length > 0 && (
               <div className="socials">
                 {socials.map((s) => (
-                  <a key={s.icon} href={s.url} aria-label={s.label} target="_blank" rel="noopener noreferrer"><Icon name={s.icon} /></a>
+                  <a key={s.icon} href={s.url} aria-label={s.label} {...(s.url.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}><Icon name={s.icon} /></a>
                 ))}
               </div>
             )}

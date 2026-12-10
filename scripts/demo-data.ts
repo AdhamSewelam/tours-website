@@ -425,36 +425,5 @@ export const POSTS: { slug: string; coverUrl: string; i18n: L; daysAgo: number }
   },
 ];
 
-const SAMPLE_NOTE_EN = "[Sample policy: have it reviewed by a lawyer before the website goes live.]";
-const SAMPLE_NOTE_AR = "[سياسة تجريبية: يجب مراجعتها مع محامٍ قبل إطلاق الموقع.]";
-
-export const SITE_PAGES: { slug: string; i18n: L }[] = [
-  {
-    slug: "booking-cancellation",
-    i18n: {
-      en: { title: "Booking & Cancellation Policy", body: `${SAMPLE_NOTE_EN}\n\n## Making a booking\nA booking request sent on this website is not yet a confirmed booking. We reply within one working day with availability and the final price. Your booking is confirmed when we receive the deposit.\n\n## Deposit and payment\n- A deposit of 20% of the trip price confirms the booking\n- The balance is paid on arrival in Egypt, in cash or by card\n\n## Cancellation by you\n- 30 days or more before arrival: full refund of the deposit, minus bank fees\n- 15 to 29 days before arrival: 50% of the deposit is refunded\n- 14 days or less before arrival: the deposit is not refunded\n\n## Hot air balloon\nFlights depend on the weather. If a flight is cancelled for safety, you choose a full refund or a new date.\n\n## Changes by us\nIf we must change or cancel a trip, we offer an equal alternative or a full refund.` },
-      ar: { title: "سياسة الحجز والإلغاء", body: `${SAMPLE_NOTE_AR}\n\n## إجراء الحجز\nطلب الحجز المرسل من الموقع ليس حجزاً مؤكداً بعد. نرد خلال يوم عمل واحد بالمواعيد المتاحة والسعر النهائي، ويُؤكد الحجز عند استلام العربون.\n\n## العربون والدفع\n- عربون 20% من سعر الرحلة يؤكد الحجز\n- يُدفع الباقي عند الوصول إلى مصر نقداً أو بالبطاقة\n\n## الإلغاء من جانبك\n- قبل الوصول بـ 30 يوماً أو أكثر: استرداد العربون كاملاً مع خصم رسوم البنك\n- قبل الوصول بـ 15 إلى 29 يوماً: استرداد 50% من العربون\n- قبل الوصول بـ 14 يوماً أو أقل: لا يُسترد العربون\n\n## رحلة البالون\nتعتمد الرحلات على الطقس. إذا أُلغيت الرحلة لأسباب تتعلق بالسلامة، تختار بين استرداد المبلغ كاملاً أو موعد جديد.\n\n## التغييرات من جانبنا\nإذا اضطررنا لتغيير أو إلغاء رحلة، نقدم بديلاً مماثلاً أو استرداداً كاملاً.` },
-    },
-  },
-  {
-    slug: "terms",
-    i18n: {
-      en: { title: "Terms & Conditions", body: `${SAMPLE_NOTE_EN}\n\n## About us\nThis website is operated by Oser Tours, Luxor, Egypt.\n\n## Prices\nPrices are per person in US dollars and may change until your booking is confirmed. Prices shown as “from” depend on dates and group size.\n\n## Travel documents\nYou are responsible for a valid passport, an Egypt entry visa and travel insurance.\n\n## Health and safety\nPlease tell us about any medical condition that may affect your trip. Some activities, like the hot air balloon, have age and health limits.\n\n## Liability\nWe work with licensed partners for hotels, cruises and transport. We are not responsible for delays or changes caused by weather, airlines or events outside our control.` },
-      ar: { title: "الشروط والأحكام", body: `${SAMPLE_NOTE_AR}\n\n## عنّا\nهذا الموقع تديره Oser Tours، الأقصر، مصر.\n\n## الأسعار\nالأسعار للفرد بالدولار الأمريكي وقد تتغير حتى تأكيد الحجز. الأسعار المكتوبة «تبدأ من» تعتمد على المواعيد وعدد الأفراد.\n\n## وثائق السفر\nأنت مسؤول عن جواز سفر ساري وتأشيرة دخول مصر وتأمين السفر.\n\n## الصحة والسلامة\nيرجى إخبارنا بأي حالة صحية قد تؤثر على رحلتك. بعض الأنشطة مثل البالون لها شروط عمر وصحة.\n\n## المسؤولية\nنتعامل مع شركاء مرخصين للفنادق والمراكب والنقل، ولسنا مسؤولين عن التأخير أو التغييرات بسبب الطقس أو شركات الطيران أو ظروف خارجة عن إرادتنا.` },
-    },
-  },
-  {
-    slug: "privacy",
-    i18n: {
-      en: { title: "Privacy Policy", body: `${SAMPLE_NOTE_EN}\n\n## What we collect\nWhen you send a booking or contact form we keep your name, email or phone number, travel dates, number of guests and your message.\n\n## Why\nOnly to answer your request and organise your trip. We never sell your data.\n\n## Who sees it\nOur team, and the hotels and partners needed for your booking.\n\n## How long\nWe keep booking requests for up to 2 years, then delete them.\n\n## Your rights\nEmail us at any time to see, correct or delete your data.` },
-      ar: { title: "سياسة الخصوصية", body: `${SAMPLE_NOTE_AR}\n\n## ما الذي نجمعه\nعند إرسال نموذج الحجز أو التواصل نحتفظ باسمك وبريدك أو رقم هاتفك ومواعيد السفر وعدد الأفراد ورسالتك.\n\n## لماذا\nفقط للرد على طلبك وتنظيم رحلتك. لا نبيع بياناتك أبداً.\n\n## من يطّلع عليها\nفريقنا والفنادق والشركاء اللازمون لحجزك.\n\n## مدة الاحتفاظ\nنحتفظ بطلبات الحجز لمدة تصل إلى سنتين ثم نحذفها.\n\n## حقوقك\nراسلنا في أي وقت للاطلاع على بياناتك أو تصحيحها أو حذفها.` },
-    },
-  },
-  {
-    slug: "cookies",
-    i18n: {
-      en: { title: "Cookie Policy", body: `${SAMPLE_NOTE_EN}\n\nThis website uses only small, necessary cookies:\n- lang: remembers the language you chose\n- The dashboard login cookie, for our team only\n\nWe do not use advertising or tracking cookies. If we add analytics later, this page will be updated.` },
-      ar: { title: "سياسة ملفات تعريف الارتباط", body: `${SAMPLE_NOTE_AR}\n\nيستخدم هذا الموقع ملفات تعريف ارتباط صغيرة وضرورية فقط:\n- lang: لتذكر اللغة التي اخترتها\n- ملف تسجيل الدخول للوحة التحكم، لفريقنا فقط\n\nلا نستخدم ملفات إعلانية أو للتتبع. إذا أضفنا أدوات تحليل لاحقاً سنحدّث هذه الصفحة.` },
-    },
-  },
-];
+// Policy pages live in ./policies.ts
+export { POLICIES as SITE_PAGES } from "./policies";

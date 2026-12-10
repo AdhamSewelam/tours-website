@@ -3,6 +3,7 @@ import { unstable_cache } from "next/cache";
 import { asc, desc, eq } from "drizzle-orm";
 import { db, schema as s } from "@/db";
 import { DEFAULT_LOCALE } from "./i18n";
+import { normalizeSettings, runUpgrades } from "./site-upgrades";
 
 export const SITE_TAG = "site";
 
@@ -10,7 +11,17 @@ export type Settings = Record<string, string>;
 
 async function loadSettings(): Promise<Settings> {
   const rows = await db.select().from(s.settings);
-  return Object.fromEntries(rows.map((r) => [r.key, r.value]));
+  return normalizeSettings(Object.fromEntries(rows.map((r) => [r.key, r.value ?? ""])));
+}
+
+// Bring older databases up to date once per server start (contacts, policies).
+let upgraded: Promise<void> | null = null;
+function ensureUpgraded() {
+  upgraded ??= runUpgrades(db).catch((e) => {
+    console.error("Content upgrade failed", e);
+    upgraded = null;
+  });
+  return upgraded;
 }
 
 /** All UI texts as { locale: { key: value } }. */
@@ -22,6 +33,7 @@ async function loadContent(): Promise<Record<string, Record<string, string>>> {
 }
 
 async function loadSite() {
+  await ensureUpgraded();
   const [settings, content, packages, experiences, extras, gallery, faqs, posts, pages] = await Promise.all([
     loadSettings(),
     loadContent(),
@@ -49,7 +61,7 @@ async function loadSite() {
 }
 
 /** Cached for 1 minute; every dashboard save calls revalidateTag(SITE_TAG). */
-export const getSite = unstable_cache(loadSite, ["site-data"], { tags: [SITE_TAG], revalidate: 60 });
+export const getSite = unstable_cache(loadSite, ["site-data-v2"], { tags: [SITE_TAG], revalidate: 60 });
 
 export type SiteData = Awaited<ReturnType<typeof loadSite>>;
 
