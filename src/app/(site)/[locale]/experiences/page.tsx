@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { staticPageMeta } from "@/lib/seo";
 import { loadPage } from "@/lib/page";
 import { PageHero, ExperienceCard, CtaBand } from "@/components/site/parts";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { t } = await loadPage(params);
-  return { title: t("pg.experiences.title"), description: t("pg.experiences.lead") };
+  const { site, locale, t } = await loadPage(params);
+  return staticPageMeta(site, locale, "experiences", { title: t("pg.experiences.title"), description: t("pg.experiences.lead"), image: site.experiences[0]?.imageUrl });
 }
 
 export default async function ExperiencesPage({ params }: { params: Promise<{ locale: string }> }) {

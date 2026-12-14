@@ -100,6 +100,21 @@ Every push to `main` on GitHub redeploys automatically. New database changes in 
 
 If something fails: the app's **Deployments** (build log) and **Runtime logs** in hPanel. "Access denied …@'::1'" means the host is `localhost` instead of `127.0.0.1`.
 
+## SEO & Google
+
+- Every page has its own title, description, canonical link, links to its 6 translations (hreflang), share image (Open Graph / Twitter) and structured data for Google (travel agency, tours with prices, breadcrumbs, articles, FAQ).
+- `/sitemap.xml` lists every page in every language; `/robots.txt` points to it and keeps `/admin`, `/api` and payment links out of Google.
+- **Dashboard → SEO & Google:** Google/Bing verification code, Google Analytics ID, Google titles and descriptions for each page and language, default share image, and a switch to hide the site from Google while testing.
+- Packages, experiences, travel guides and policies have their own "Google title" and "Google description" fields on their edit page.
+
+## Payments (PayPal)
+
+- **Dashboard → Payments (PayPal):** mode Off / Test (sandbox) / Live, Client ID and Secret, deposit %.
+- Off (default): no online payment; guests see "contact us on WhatsApp".
+- With PayPal on, after a booking request for a package/experience with a price the guest can "Pay deposit now" (price × guests × deposit %).
+- **Bookings:** enter an amount → "Create payment link" → send it on WhatsApp or email. Paid bookings show the amount, payer and PayPal ID and are confirmed automatically. "Mark as paid" records cash or bank transfers.
+- The keys can also be set as environment variables `PAYPAL_MODE`, `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET` (these override the dashboard).
+
 ## Dashboard guide
 
 | Page | What it controls |

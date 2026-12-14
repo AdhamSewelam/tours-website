@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { staticPageMeta } from "@/lib/seo";
 import { loadPage } from "@/lib/page";
 import { PageHero, PackageCard, CompareTable, CtaBand } from "@/components/site/parts";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { t } = await loadPage(params);
-  return { title: t("pg.packages.title"), description: t("pg.packages.lead") };
+  const { site, locale, t } = await loadPage(params);
+  return staticPageMeta(site, locale, "packages", { title: t("pg.packages.title"), description: t("pg.packages.lead"), image: site.packages[0]?.imageUrl });
 }
 
 export default async function PackagesPage({ params }: { params: Promise<{ locale: string }> }) {

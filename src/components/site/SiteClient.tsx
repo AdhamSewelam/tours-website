@@ -237,6 +237,7 @@ export function BookingModal({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
+  const [offer, setOffer] = useState<{ url: string; amount: string } | null>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
 
@@ -246,6 +247,7 @@ export function BookingModal({
       lastFocus.current = document.activeElement as HTMLElement;
       if (want && options.some((o) => o.value === want)) setItem(want);
       setError("");
+      setOffer(null);
       setOpen(true);
       setTimeout(() => nameRef.current?.focus(), 200);
     };
@@ -279,6 +281,10 @@ export function BookingModal({
     setBusy(false);
     if (res.ok) {
       (e.target as HTMLFormElement).reset();
+      if (res.payUrl) {
+        setOffer({ url: res.payUrl, amount: res.amount ?? "" });
+        return;
+      }
       setOpen(false);
       setToast(labels["toast.sent"]);
     } else {
@@ -299,6 +305,19 @@ export function BookingModal({
           <button className="modal-close" aria-label="Close" onClick={() => setOpen(false)}>
             <svg width="22" height="22"><use href="#i-close" /></svg>
           </button>
+          {offer ? (
+            <div className="pay-offer-box">
+              <h3 id="modalTitle">{labels["toast.sent"]}</h3>
+              <p>{labels["pay.depositNote"]}</p>
+              <div className="pay-offer">
+                <a className="btn btn-primary" href={offer.url}>
+                  {labels["pay.deposit"]}{offer.amount ? ` · ${offer.amount}` : ""}
+                </a>
+                <button type="button" className="btn btn-outline" onClick={() => setOpen(false)}>{labels["pay.later"]}</button>
+              </div>
+            </div>
+          ) : (
+          <>
           <h3 id="modalTitle">{labels["m.title"]}</h3>
           <p>{labels["m.text"]}</p>
           <form onSubmit={submit}>
@@ -347,6 +366,8 @@ export function BookingModal({
               {labels["m.send"]}
             </button>
           </form>
+          </>
+          )}
         </div>
       </div>
       <div className={`toast${toast ? " show" : ""}`} role="status" aria-live="polite">

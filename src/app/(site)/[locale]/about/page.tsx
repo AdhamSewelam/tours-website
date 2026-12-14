@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { staticPageMeta } from "@/lib/seo";
 import { loadPage } from "@/lib/page";
 import { PageHero, RichText, WhyGrid, CtaBand } from "@/components/site/parts";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { t } = await loadPage(params);
-  return { title: t("pg.about.title"), description: t("about.lead") };
+  const { site, locale, t } = await loadPage(params);
+  return staticPageMeta(site, locale, "about", { title: t("pg.about.title"), description: t("about.lead"), image: site.settings.aboutImage });
 }
 
 export default async function AboutPage({ params }: { params: Promise<{ locale: string }> }) {

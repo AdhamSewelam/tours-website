@@ -28,13 +28,13 @@ const jsonCol = <T>(name: string) =>
 /** Per-language text fields, e.g. { en: { name: "Basic" }, ar: { name: "..." } } */
 export type I18nFields<F extends string> = Partial<Record<string, Partial<Record<F, string>>>>;
 
-export type PackageFields = "name" | "description" | "freeLine" | "duration" | "accommodation" | "excursions" | "body";
-export type ExperienceFields = "title" | "description" | "body" | "duration" | "location";
+export type PackageFields = "name" | "description" | "freeLine" | "duration" | "accommodation" | "excursions" | "body" | "seoTitle" | "seoDescription";
+export type ExperienceFields = "title" | "description" | "body" | "duration" | "location" | "seoTitle" | "seoDescription";
 export type ExtraFields = "title" | "description" | "note";
 export type GalleryFields = "caption";
 export type FaqFields = "question" | "answer";
-export type PostFields = "title" | "excerpt" | "body";
-export type SitePageFields = "title" | "body";
+export type PostFields = "title" | "excerpt" | "body" | "seoTitle" | "seoDescription";
+export type SitePageFields = "title" | "body" | "seoTitle" | "seoDescription";
 
 /** One itinerary day per entry, per language. */
 export type ItineraryDay = { title: string; text: string };
@@ -176,9 +176,19 @@ export const bookings = mysqlTable(
     locale: varchar("locale", { length: 5 }).notNull().default("en"),
     status: mysqlEnum("status", ["new", "contacted", "confirmed", "cancelled"]).notNull().default("new"),
     notes: text("notes"),
+    // Online payment (PayPal)
+    amountDue: decimal("amount_due", { precision: 10, scale: 2 }),
+    currency: varchar("currency", { length: 3 }).notNull().default("USD"),
+    payToken: varchar("pay_token", { length: 40 }),
+    paymentStatus: mysqlEnum("payment_status", ["unpaid", "paid", "refunded"]).notNull().default("unpaid"),
+    paidAmount: decimal("paid_amount", { precision: 10, scale: 2 }),
+    paypalOrderId: varchar("paypal_order_id", { length: 64 }),
+    paypalCaptureId: varchar("paypal_capture_id", { length: 64 }),
+    payerEmail: varchar("payer_email", { length: 190 }),
+    paidAt: datetime("paid_at", { mode: "string" }),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
-  (t) => [index("bookings_status_idx").on(t.status), index("bookings_created_idx").on(t.createdAt)],
+  (t) => [index("bookings_status_idx").on(t.status), index("bookings_created_idx").on(t.createdAt), uniqueIndex("bookings_pay_token_idx").on(t.payToken)],
 );
 
 export type User = typeof users.$inferSelect;

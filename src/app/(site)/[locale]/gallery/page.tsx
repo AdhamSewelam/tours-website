@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { staticPageMeta } from "@/lib/seo";
 import { loadPage } from "@/lib/page";
 import { pick } from "@/lib/i18n";
 import { PageHero, CtaBand } from "@/components/site/parts";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { t } = await loadPage(params);
-  return { title: t("pg.gallery.title"), description: t("gallery.lead") };
+  const { site, locale, t } = await loadPage(params);
+  return staticPageMeta(site, locale, "gallery", { title: t("pg.gallery.title"), description: t("gallery.lead"), image: site.gallery[0]?.imageUrl });
 }
 
 export default async function GalleryPage({ params }: { params: Promise<{ locale: string }> }) {

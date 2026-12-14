@@ -29,6 +29,8 @@ export default async function EditExperience({ params }: { params: Promise<{ id:
                 { name: "body", label: "Full description (experience page)", textarea: true, hint: "Blank line = new paragraph. “## ” = heading, “- ” = bullet." },
                 { name: "duration", label: "Duration", hint: "e.g. 1 hour, half day" },
                 { name: "location", label: "Location", hint: "e.g. Luxor, Aswan" },
+                { name: "seoTitle", label: "Google title (SEO)", hint: "Optional. The blue title in Google results, about 50–60 characters. Empty uses the name." },
+                { name: "seoDescription", label: "Google description (SEO)", textarea: true, hint: "Optional. The grey text under the title in Google, about 140–155 characters. Empty uses the short description." },
               ]}
               lists={[{ name: "hl", label: "Highlights", hint: "One per line.", values: e?.highlights ?? {} }]}
             />

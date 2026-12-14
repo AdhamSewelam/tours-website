@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/site/JsonLd";
+import { seoMeta, entitySeo, tripLd, breadcrumbLd } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadPage } from "@/lib/page";
@@ -18,12 +20,9 @@ async function load(params: P["params"]) {
 }
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
-  const { p, locale } = await load(params);
-  return {
-    title: pick(p.i18n, locale, "name"),
-    description: pick(p.i18n, locale, "description"),
-    openGraph: { images: p.imageUrl ? [p.imageUrl] : [] },
-  };
+  const { p, locale, site } = await load(params);
+  const seo = entitySeo(p.i18n, locale, pick(p.i18n, locale, "name"), pick(p.i18n, locale, "description"));
+  return seoMeta({ site, locale, path: `/packages/${p.slug}`, ...seo, image: p.imageUrl });
 }
 
 export default async function PackageDetail({ params }: P) {
@@ -44,6 +43,8 @@ export default async function PackageDetail({ params }: P) {
 
   return (
     <main>
+      <JsonLd data={tripLd({ name, description: pick(p.i18n, locale, "body") || pick(p.i18n, locale, "description"), url: `/${locale}/packages/${p.slug}`, image: p.imageUrl, images: p.photos ?? [], price: p.priceFrom, currency: p.currency || currency, itinerary })} />
+      <JsonLd data={breadcrumbLd([{ name: t("nav.home"), path: `/${locale}` }, { name: t("nav.packages"), path: `/${locale}/packages` }, { name, path: `/${locale}/packages/${p.slug}` }])} />
       <PageHero
         image={p.imageUrl || site.settings.heroImage}
         eyebrow={t("pk.eyebrow")}

@@ -12,6 +12,8 @@ import { requireSession, refreshSite, readI18n, readLists, readItinerary, readPh
 import { LOCALE_CODES } from "@/lib/i18n";
 import { SETTING_KEYS, BOOL_SETTINGS } from "@/lib/admin-constants";
 import { ADMIN_LANG_COOKIE } from "@/lib/admin-i18n";
+import { SEO_PAGES } from "@/lib/seo";
+import { newPayToken } from "@/lib/paypal";
 
 /* ---------------- Auth ---------------- */
 
@@ -52,7 +54,7 @@ export async function savePackage(fd: FormData) {
     excluded: readLists(fd, "exc"),
     itinerary: readItinerary(fd),
     photos: readPhotos(fd),
-    i18n: readI18n(fd, ["name", "description", "body", "freeLine", "duration", "accommodation", "excursions"] as const),
+    i18n: readI18n(fd, ["name", "description", "body", "freeLine", "duration", "accommodation", "excursions", "seoTitle", "seoDescription"] as const),
     sort: num(fd, "sort"),
     active: bool(fd, "active"),
   };
@@ -81,7 +83,7 @@ export async function saveExperience(fd: FormData) {
     badge: (str(fd, "badge") || "none") as "none" | "complimentary" | "free" | "optional" | "tbc",
     linkTarget: str(fd, "linkTarget") || "#experiences",
     priceFrom: str(fd, "priceFrom") ? String(Number(str(fd, "priceFrom"))) : null,
-    i18n: readI18n(fd, ["title", "description", "body", "duration", "location"] as const),
+    i18n: readI18n(fd, ["title", "description", "body", "duration", "location", "seoTitle", "seoDescription"] as const),
     highlights: readLists(fd, "hl"),
     photos: readPhotos(fd),
     sort: num(fd, "sort"),
@@ -212,6 +214,87 @@ export async function saveSettings(fd: FormData) {
   redirect("/admin/settings?saved=1");
 }
 
+/* ---------------- SEO ---------------- */
+
+export async function saveSeo(fd: FormData) {
+  await requireSession();
+  for (const key of ["googleVerification", "bingVerification", "gaId", "seoImage"]) {
+    const value = str(fd, key);
+    await db.insert(s.settings).values({ key, value }).onDuplicateKeyUpdate({ set: { value } });
+  }
+  const noindex = bool(fd, "seoNoindex") ? "1" : "0";
+  await db.insert(s.settings).values({ key: "seoNoindex", value: noindex }).onDuplicateKeyUpdate({ set: { value: noindex } });
+  // Page titles & descriptions: inputs named i18n.<locale>.<page>.<title|desc>
+  for (const l of LOCALE_CODES)
+    for (const p of SEO_PAGES)
+      for (const f of ["title", "desc"]) {
+        const value = String(fd.get(`i18n.${l}.${p.key}.${f}`) ?? "").trim();
+        const key = `seo.${p.key}.${f}`;
+        if (value) await db.insert(s.content).values({ key, locale: l, value }).onDuplicateKeyUpdate({ set: { value } });
+        else await db.delete(s.content).where(and(eq(s.content.key, key), eq(s.content.locale, l)));
+      }
+  refreshSite();
+  redirect("/admin/seo?saved=1");
+}
+
+/* ---------------- Payments ---------------- */
+
+export async function savePayments(fd: FormData) {
+  await requireSession("admin");
+  const mode = ["off", "sandbox", "live"].includes(str(fd, "paypalMode")) ? str(fd, "paypalMode") : "off";
+  const pct = Math.min(100, Math.max(1, Math.round(Number(str(fd, "depositPercent")) || 20)));
+  const values: Record<string, string> = {
+    paypalMode: mode,
+    paypalClientId: str(fd, "paypalClientId"),
+    depositPercent: String(pct),
+    payOnBooking: bool(fd, "payOnBooking") ? "1" : "0",
+  };
+  const secret = str(fd, "paypalSecret");
+  if (secret) values.paypalSecret = secret; // empty = keep the saved one
+  if (bool(fd, "clearSecret")) values.paypalSecret = "";
+  for (const [key, value] of Object.entries(values))
+    await db.insert(s.settings).values({ key, value }).onDuplicateKeyUpdate({ set: { value } });
+  refreshSite();
+  redirect("/admin/payments?saved=1");
+}
+
+/** Set the amount to pay for a booking and create its payment link. */
+export async function setBookingPayment(fd: FormData) {
+  await requireSession();
+  const id = num(fd, "id");
+  const amount = Number(str(fd, "amount"));
+  const [b] = await db.select().from(s.bookings).where(eq(s.bookings.id, id));
+  if (!b) redirect("/admin/bookings");
+  if (b.paymentStatus === "paid") redirect("/admin/bookings?error=paid");
+  await db
+    .update(s.bookings)
+    .set({
+      amountDue: amount > 0 ? amount.toFixed(2) : null,
+      currency: (str(fd, "currency") || b.currency || "USD").toUpperCase().slice(0, 3),
+      payToken: b.payToken || newPayToken(),
+    })
+    .where(eq(s.bookings.id, id));
+  revalidatePath("/admin/bookings");
+  redirect(`/admin/bookings?saved=1#b${id}`);
+}
+
+/** Record a payment received another way (cash, bank transfer). */
+export async function markBookingPaid(fd: FormData) {
+  await requireSession();
+  const id = num(fd, "id");
+  const [b] = await db.select().from(s.bookings).where(eq(s.bookings.id, id));
+  if (!b) redirect("/admin/bookings");
+  const paid = b.paymentStatus === "paid";
+  await db
+    .update(s.bookings)
+    .set(paid
+      ? { paymentStatus: "unpaid", paidAmount: null, paidAt: null }
+      : { paymentStatus: "paid", paidAmount: b.amountDue, paidAt: new Date().toISOString().slice(0, 19).replace("T", " ") })
+    .where(eq(s.bookings.id, id));
+  revalidatePath("/admin/bookings");
+  redirect(`/admin/bookings?saved=1#b${id}`);
+}
+
 /* ---------------- Users ---------------- */
 
 export async function saveUser(fd: FormData) {
@@ -280,7 +363,7 @@ export async function deleteFaq(fd: FormData) {
 export async function savePost(fd: FormData) {
   await requireSession();
   const id = num(fd, "id");
-  const i18n = readI18n(fd, ["title", "excerpt", "body"] as const);
+  const i18n = readI18n(fd, ["title", "excerpt", "body", "seoTitle", "seoDescription"] as const);
   const title = i18n.en?.title ?? "";
   if (!title) redirect(`/admin/blog/${id || "new"}?error=title`);
   const slug =
@@ -328,7 +411,7 @@ export async function setAdminLang(fd: FormData) {
 export async function saveSitePage(fd: FormData) {
   await requireSession();
   const id = num(fd, "id");
-  const i18n = readI18n(fd, ["title", "body"] as const);
+  const i18n = readI18n(fd, ["title", "body", "seoTitle", "seoDescription"] as const);
   if (!i18n.en?.title) redirect(`/admin/policies/${id || "new"}?error=title`);
   const slug =
     (str(fd, "slug") || i18n.en!.title!)

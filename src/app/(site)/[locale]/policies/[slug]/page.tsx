@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { seoMeta, entitySeo } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadPage } from "@/lib/page";
@@ -17,8 +18,9 @@ async function load(params: P["params"]) {
 }
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
-  const { page, locale } = await load(params);
-  return { title: pick(page.i18n, locale, "title") };
+  const { page, locale, site } = await load(params);
+  const seo = entitySeo(page.i18n, locale, pick(page.i18n, locale, "title"), pick(page.i18n, locale, "body"));
+  return seoMeta({ site, locale, path: `/policies/${page.slug}`, ...seo });
 }
 
 export default async function PolicyPage({ params }: P) {

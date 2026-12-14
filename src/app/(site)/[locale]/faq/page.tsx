@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
+import { staticPageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { loadPage } from "@/lib/page";
 import { pick } from "@/lib/i18n";
 import { PageHero, RichText } from "@/components/site/parts";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { t } = await loadPage(params);
-  return { title: t("pg.faq.title"), description: t("faq.lead") };
+  const { site, locale, t } = await loadPage(params);
+  return staticPageMeta(site, locale, "faq", { title: t("pg.faq.title"), description: t("faq.lead"), image: null });
 }
 
 export default async function FaqPage({ params }: { params: Promise<{ locale: string }> }) {

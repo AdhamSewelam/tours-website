@@ -140,6 +140,7 @@ export function Notice({ searchParams }: { searchParams: Record<string, string |
 }
 
 const ERRORS: Record<string, string> = {
+  paid: "this booking is already paid.",
   email: "please enter a valid email.",
   password: "password must be at least 8 characters.",
   exists: "a user with this email already exists.",

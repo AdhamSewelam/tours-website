@@ -3,6 +3,8 @@
 import { z } from "zod";
 import { headers } from "next/headers";
 import { db, schema as s } from "@/db";
+import { getSite, formatPrice } from "@/lib/data";
+import { getPayPalConfig, newPayToken } from "@/lib/paypal";
 
 const BookingSchema = z.object({
   item: z.string().trim().min(1).max(160),
@@ -30,7 +32,7 @@ function tooMany(ip: string) {
   return list.length > 5;
 }
 
-export type BookingResult = { ok: true } | { ok: false; error: "invalid" | "rate" | "server" };
+export type BookingResult = { ok: true; payUrl?: string; amount?: string } | { ok: false; error: "invalid" | "rate" | "server" };
 
 export async function createBooking(formData: FormData): Promise<BookingResult> {
   const parsed = BookingSchema.safeParse(Object.fromEntries(formData));
@@ -45,6 +47,8 @@ export async function createBooking(formData: FormData): Promise<BookingResult> 
 
   const d = parsed.data;
   try {
+    const deposit = await depositFor(d.item, d.guests).catch(() => null);
+    const payToken = deposit ? newPayToken() : null;
     await db.insert(s.bookings).values({
       item: d.item,
       name: d.name,
@@ -53,10 +57,28 @@ export async function createBooking(formData: FormData): Promise<BookingResult> 
       guests: d.guests,
       message: d.message || null,
       locale: d.locale,
+      ...(deposit && payToken ? { amountDue: deposit.amount.toFixed(2), currency: deposit.currency, payToken } : {}),
     });
+    if (deposit && payToken)
+      return { ok: true, payUrl: `/${d.locale}/pay/${payToken}`, amount: formatPrice(deposit.amount, deposit.currency, d.locale) ?? undefined };
     return { ok: true };
   } catch (e) {
     console.error("createBooking failed", e);
     return { ok: false, error: "server" };
   }
+}
+
+/** Deposit for "Pay deposit now": price × guests × deposit %, when PayPal is on and the item has a price. */
+async function depositFor(item: string, guests: number) {
+  const pp = await getPayPalConfig();
+  if (pp.mode === "off") return null;
+  const site = await getSite();
+  if (site.settings.payOnBooking === "0") return null;
+  const pkg = site.packages.find((p) => p.slug === item);
+  const exp = site.experiences.find((e) => e.slug === item);
+  const price = Number(pkg?.priceFrom ?? exp?.priceFrom ?? (item === "hot-air-balloon" ? site.settings.balloonPrice : 0));
+  if (!price || price <= 0) return null;
+  const pct = Math.min(100, Math.max(1, Number(site.settings.depositPercent) || 20));
+  const amount = Math.round(price * guests * pct) / 100;
+  return { amount, currency: (pkg?.currency || site.settings.currency || "USD").toUpperCase() };
 }

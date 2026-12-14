@@ -22,6 +22,7 @@ export const CONTENT_SECTIONS: { id: string; label: string; prefixes: string[] }
   { id: "contact", label: "Contact & FAQ pages", prefixes: ["contact.", "faq."] },
   { id: "detail", label: "Package / experience pages", prefixes: ["d."] },
   { id: "booking", label: "Booking form & messages", prefixes: ["m.", "opt.", "toast.", "form."] },
+  { id: "payment", label: "Payment page (PayPal)", prefixes: ["pay."] },
 ];
 
 export const BOOKING_STATUSES = ["new", "contacted", "confirmed", "cancelled"] as const;

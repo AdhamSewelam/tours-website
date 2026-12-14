@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
+import { staticPageMeta } from "@/lib/seo";
 import { loadPage } from "@/lib/page";
 import { Icon } from "@/components/site/Icons";
 import { PageHero } from "@/components/site/parts";
 import { ContactForm } from "@/components/site/SiteClient";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { t } = await loadPage(params);
-  return { title: t("pg.contact.title"), description: t("contact.lead") };
+  const { site, locale, t } = await loadPage(params);
+  return staticPageMeta(site, locale, "contact", { title: t("pg.contact.title"), description: t("contact.lead"), image: null });
 }
 
 export default async function ContactPage({ params }: { params: Promise<{ locale: string }> }) {

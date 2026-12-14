@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/site/JsonLd";
+import { seoMeta, entitySeo, tripLd, breadcrumbLd } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadPage } from "@/lib/page";
@@ -18,8 +20,9 @@ async function load(params: P["params"]) {
 }
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
-  const { e, locale } = await load(params);
-  return { title: pick(e.i18n, locale, "title"), description: pick(e.i18n, locale, "description"), openGraph: { images: e.imageUrl ? [e.imageUrl] : [] } };
+  const { e, locale, site } = await load(params);
+  const seo = entitySeo(e.i18n, locale, pick(e.i18n, locale, "title"), pick(e.i18n, locale, "description"));
+  return seoMeta({ site, locale, path: `/experiences/${e.slug}`, ...seo, image: e.imageUrl });
 }
 
 const BADGE_KEY: Record<string, string> = { complimentary: "complimentary", free: "free", optional: "optional", tbc: "tbc" };
@@ -40,6 +43,8 @@ export default async function ExperienceDetail({ params }: P) {
 
   return (
     <main>
+      <JsonLd data={tripLd({ name: title, description: pick(e.i18n, locale, "body") || pick(e.i18n, locale, "description"), url: `/${locale}/experiences/${e.slug}`, image: e.imageUrl, images: e.photos ?? [], price: e.priceFrom || (isBalloon ? site.settings.balloonPrice : null), currency })} />
+      <JsonLd data={breadcrumbLd([{ name: t("nav.home"), path: `/${locale}` }, { name: t("nav.experiences"), path: `/${locale}/experiences` }, { name: title, path: `/${locale}/experiences/${e.slug}` }])} />
       <PageHero
         image={(isBalloon && site.settings.balloonImage) || e.imageUrl || site.settings.heroImage}
         eyebrow={e.badge !== "none" ? t(BADGE_KEY[e.badge]) : t("exp.eyebrow")}

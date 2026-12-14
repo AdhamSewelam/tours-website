@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/site/JsonLd";
+import { seoMeta, entitySeo, articleLd, breadcrumbLd } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadPage } from "@/lib/page";
@@ -18,12 +20,9 @@ async function load(params: P["params"]) {
 }
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
-  const { post, locale } = await load(params);
-  return {
-    title: pick(post.i18n, locale, "title"),
-    description: pick(post.i18n, locale, "excerpt"),
-    openGraph: { type: "article", images: post.coverUrl ? [post.coverUrl] : [] },
-  };
+  const { post, locale, site } = await load(params);
+  const seo = entitySeo(post.i18n, locale, pick(post.i18n, locale, "title"), pick(post.i18n, locale, "excerpt"));
+  return seoMeta({ site, locale, path: `/blog/${post.slug}`, ...seo, image: post.coverUrl, type: "article", publishedTime: post.publishedAt ? new Date(post.publishedAt).toISOString() : null });
 }
 
 export default async function BlogPost({ params }: P) {
@@ -32,6 +31,8 @@ export default async function BlogPost({ params }: P) {
   const others = site.posts.filter((p) => p.id !== post.id).slice(0, 3);
   return (
     <main>
+      <JsonLd data={articleLd({ title, description: pick(post.i18n, locale, "excerpt"), url: `/${locale}/blog/${post.slug}`, image: post.coverUrl, published: post.publishedAt ? new Date(post.publishedAt).toISOString() : null, locale })} />
+      <JsonLd data={breadcrumbLd([{ name: t("nav.home"), path: `/${locale}` }, { name: t("nav.blog"), path: `/${locale}/blog` }, { name: title, path: `/${locale}/blog/${post.slug}` }])} />
       <PageHero
         image={post.coverUrl || site.settings.heroImage}
         eyebrow={formatDate(post.publishedAt, locale)}

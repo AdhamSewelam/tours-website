@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { staticPageMeta } from "@/lib/seo";
 import { loadPage } from "@/lib/page";
 import { PageHero, PostCard } from "@/components/site/parts";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { t } = await loadPage(params);
-  return { title: t("pg.blog.title"), description: t("blog.lead") };
+  const { site, locale, t } = await loadPage(params);
+  return staticPageMeta(site, locale, "blog", { title: t("pg.blog.title"), description: t("blog.lead"), image: site.posts[0]?.coverUrl });
 }
 
 export default async function BlogPage({ params }: { params: Promise<{ locale: string }> }) {

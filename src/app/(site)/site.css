@@ -494,3 +494,30 @@ html[lang="ar"] .brand-name,html[lang="zh"] .brand-name{font-family:"Cormorant G
   .vid-copy .eyebrow::before{display:none}
   .vid-card{width:min(78vw,340px)}
 }
+
+/* ---------- Payment page ---------- */
+.pay-page{min-height:100vh;padding:clamp(7rem,12vw,9rem) 0 4rem;background:var(--sand)}
+body:has(.pay-page) .nav:not(.scrolled){background:var(--nile)}
+.pay-card{max-width:560px;margin:0 auto;background:#fff;border-radius:24px;padding:clamp(1.6rem,4vw,2.6rem);box-shadow:0 30px 70px -40px rgba(18,52,59,.45);display:grid;gap:1rem}
+.pay-card h1{font-family:var(--font-display);font-weight:500;font-size:clamp(1.9rem,4vw,2.6rem);line-height:1.1;margin:0;color:var(--nile)}
+.pay-card .lead{margin:0}
+.pay-summary{margin:0;border:1px solid rgba(18,52,59,.12);border-radius:16px;overflow:hidden}
+.pay-summary div{display:flex;justify-content:space-between;gap:1rem;padding:.8rem 1rem;border-bottom:1px solid rgba(18,52,59,.08)}
+.pay-summary div:last-child{border-bottom:0}
+.pay-summary dt{color:#6b6b6b}
+.pay-summary dd{margin:0;font-weight:600;text-align:end}
+.pay-summary .total{background:rgba(176,100,58,.08)}
+.pay-summary .total dd{font-size:1.25rem;color:var(--clay)}
+.pay-note{margin:0;padding:1rem;border-radius:14px;background:rgba(18,52,59,.06)}
+.pay-test{margin:0;padding:.6rem .9rem;border-radius:10px;background:#fff4d6;color:#7a5a00;font-size:.88rem}
+.pay-secure{display:flex;gap:.5rem;align-items:flex-start;margin:0;font-size:.85rem;color:#6b6b6b}
+.pay-secure svg{width:18px;height:18px;flex:none;margin-top:.1rem}
+.pay-loading{height:48px;border-radius:999px;background:linear-gradient(90deg,#eee,#f7f7f7,#eee);background-size:200% 100%;animation:pay-sh 1.2s linear infinite}
+@keyframes pay-sh{to{background-position:-200% 0}}
+.pay-error{color:#b3261e;margin:0 0 .6rem}
+.pay-done{padding:1.1rem;border-radius:14px;background:#e8f5ec;color:#1e5b33}
+.pay-done p{margin:.3rem 0 0}
+.btn-ghost-dark{border:1px solid rgba(18,52,59,.25);color:var(--nile);justify-self:start}
+.btn-ghost-dark svg{width:20px;height:20px}
+.pay-offer{display:grid;gap:.6rem;margin-top:.8rem;padding-top:.8rem;border-top:1px solid rgba(18,52,59,.1)}
+.pay-offer p{margin:0;font-size:.9rem}

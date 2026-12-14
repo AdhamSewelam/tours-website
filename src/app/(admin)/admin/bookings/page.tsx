@@ -3,15 +3,21 @@ import { desc, eq, count } from "drizzle-orm";
 import { db, schema as s } from "@/db";
 import { requireSession, getAdminT } from "@/lib/admin";
 import { BOOKING_STATUSES } from "@/lib/admin-constants";
-import { updateBooking, deleteBooking } from "../actions";
+import { updateBooking, deleteBooking, setBookingPayment, markBookingPaid } from "../actions";
+import { siteUrl } from "@/lib/data";
+import { Notice } from "@/components/admin/Forms";
 import { SubmitButton, ConfirmButton } from "@/components/admin/Forms";
 
 const PAGE = 50;
 
-export default async function Bookings({ searchParams }: { searchParams: Promise<{ status?: string; page?: string }> }) {
+export default async function Bookings({ searchParams }: { searchParams: Promise<{ status?: string; page?: string; saved?: string; error?: string }> }) {
   const t = await getAdminT();
   const session = await requireSession();
   const sp = await searchParams;
+  const settingRows = await db.select().from(s.settings);
+  const cfg = Object.fromEntries(settingRows.map((r) => [r.key, r.value ?? ""])) as Record<string, string>;
+  const depositPct = Number(cfg.depositPercent) || 20;
+  const base = siteUrl();
   const status = (BOOKING_STATUSES as readonly string[]).includes(sp.status ?? "") ? (sp.status as (typeof BOOKING_STATUSES)[number]) : undefined;
   const page = Math.max(1, Number(sp.page) || 1);
   const where = status ? eq(s.bookings.status, status) : undefined;
@@ -30,6 +36,7 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
 
   return (
     <>
+      <Notice searchParams={sp} />
       <div className="top">
         <div>
           <h1>{t("Bookings")}</h1>
@@ -49,11 +56,11 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
         ) : (
           <table>
             <thead>
-              <tr><th>{t("Received")}</th><th>{t("Guest")}</th><th>{t("Request")}</th><th>{t("Status & notes")}</th></tr>
+              <tr><th>{t("Received")}</th><th>{t("Guest")}</th><th>{t("Request")}</th><th>{t("Status & notes")}</th><th>{t("Payment")}</th></tr>
             </thead>
             <tbody>
               {rows.map((b) => (
-                <tr key={b.id}>
+                <tr key={b.id} id={`b${b.id}`}>
                   <td style={{ whiteSpace: "nowrap" }}>
                     {b.createdAt.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}
                     <br /><span className="badge">{b.locale}</span>
@@ -87,6 +94,9 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
                       </form>
                     )}
                   </td>
+                  <td style={{ minWidth: 250 }}>
+                    <PaymentCell b={b} base={base} depositPct={depositPct} currency={cfg.currency || "USD"} t={t} />
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -101,6 +111,48 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
         </div>
       )}
     </>
+  );
+}
+
+type T = (k: string) => string;
+function PaymentCell({ b, base, depositPct, currency, t }: { b: typeof s.bookings.$inferSelect; base: string; depositPct: number; currency: string; t: T }) {
+  const link = b.payToken ? `${base}/${b.locale}/pay/${b.payToken}` : "";
+  const digits = b.contact.includes("@") ? "" : b.contact.replace(/\D/g, "");
+  const amount = b.amountDue ? `${b.currency} ${Number(b.amountDue).toFixed(2)}` : "";
+  const msg = `Hello ${b.name}, here is the secure link to pay ${amount} for your booking (${b.item}):\n${link}`;
+  if (b.paymentStatus === "paid")
+    return (
+      <div className="pay-box">
+        <span className="badge b-confirmed">{t("Paid")} {b.currency} {Number(b.paidAmount ?? b.amountDue ?? 0).toFixed(2)}</span>
+        <span className="muted" style={{ fontSize: ".78rem" }}>
+          {b.paidAt}{b.payerEmail ? ` · ${b.payerEmail}` : ""}{b.paypalCaptureId ? ` · PayPal ${b.paypalCaptureId}` : ` · ${t("marked by hand")}`}
+        </span>
+        <form action={markBookingPaid}><input type="hidden" name="id" value={b.id} /><button className="btn sm ghost">{t("Mark as unpaid")}</button></form>
+      </div>
+    );
+  return (
+    <div className="grid" style={{ gap: ".4rem" }}>
+      <form action={setBookingPayment} className="grid" style={{ gap: ".4rem" }}>
+        <input type="hidden" name="id" value={b.id} />
+        <div style={{ display: "flex", gap: ".4rem" }}>
+          <input name="amount" type="number" step="0.01" min="0" defaultValue={b.amountDue ?? ""} placeholder={t("Amount")} style={{ minWidth: 0 }} dir="ltr" />
+          <input name="currency" defaultValue={b.currency || currency} style={{ width: 70 }} dir="ltr" />
+        </div>
+        <small className="muted">{t("Tip: deposit")} {depositPct}% · {t("price × guests × %")}</small>
+        <SubmitButton className="btn sm">{t(link ? "Update payment link" : "Create payment link")}</SubmitButton>
+      </form>
+      {link && b.amountDue && (
+        <div className="pay-box">
+          <input readOnly value={link} className="pay-link" />
+          <div className="row-actions">
+            <a className="btn sm ghost" href={link} target="_blank" rel="noopener">{t("Open")}</a>
+            {digits.length >= 8 && <a className="btn sm" href={`https://wa.me/${digits}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener">{t("Send on WhatsApp")}</a>}
+            {b.contact.includes("@") && <a className="btn sm" href={`mailto:${b.contact}?subject=${encodeURIComponent("Payment link for your booking")}&body=${encodeURIComponent(msg)}`}>{t("Send by email")}</a>}
+          </div>
+        </div>
+      )}
+      <form action={markBookingPaid}><input type="hidden" name="id" value={b.id} /><button className="btn sm ghost">{t("Mark as paid (cash / transfer)")}</button></form>
+    </div>
   );
 }
 

@@ -1,10 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { staticPageMeta, brandOf } from "@/lib/seo";
 import { formatPrice } from "@/lib/data";
 import { pick } from "@/lib/i18n";
 import { loadPage } from "@/lib/page";
 import { Icon } from "@/components/site/Icons";
 import { IntroVideo } from "@/components/site/SiteClient";
 import { PackageCard, ExperienceCard, PostCard, SectionHead, CtaBand, WhyGrid } from "@/components/site/parts";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { site, locale, t } = await loadPage(params);
+  return staticPageMeta(site, locale, "home", { title: `${brandOf(site)} — ${t("hero.eyebrow")}`, description: t("hero.text"), image: site.settings.seoImage || null });
+}
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale, site, t, currency } = await loadPage(params);

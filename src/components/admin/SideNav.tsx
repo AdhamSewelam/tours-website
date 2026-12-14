@@ -18,6 +18,8 @@ export function SideNav({ isAdmin, newBookings }: { isAdmin: boolean; newBooking
     { href: "/admin/blog", label: "Travel guides" },
     { href: "/admin/content", label: "Site texts" },
     { href: "/admin/policies", label: "Policies & pages" },
+    { href: "/admin/seo", label: "SEO & Google" },
+    { href: "/admin/payments", label: "Payments (PayPal)", adminOnly: true },
     { href: "/admin/settings", label: "Settings", adminOnly: true },
     { href: "/admin/users", label: "Users", adminOnly: true },
   ];

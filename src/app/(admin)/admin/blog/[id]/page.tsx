@@ -31,6 +31,8 @@ export default async function EditPost({ params, searchParams }: { params: Promi
                 { name: "title", label: "Title" },
                 { name: "excerpt", label: "Short summary", textarea: true, hint: "Shown on the guides list and in Google results." },
                 { name: "body", label: "Article", textarea: true, hint: "Blank line = new paragraph. “## ” = heading, “### ” = small heading, “- ” = bullet." },
+                { name: "seoTitle", label: "Google title (SEO)", hint: "Optional. The blue title in Google results, about 50–60 characters. Empty uses the name." },
+                { name: "seoDescription", label: "Google description (SEO)", textarea: true, hint: "Optional. The grey text under the title in Google, about 140–155 characters. Empty uses the short description." },
               ]}
             />
           </div>
