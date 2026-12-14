@@ -74,7 +74,7 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
                   </td>
                   <td>
                     <b>{b.name}</b>
-                    <GuestContact b={b} item={itemName(b.item)} t={t} />
+                    <GuestContact b={b} item={itemName(b.item)} from={cfg.email} t={t} />
                   </td>
                   <td>
                     {itemName(b.item)}
@@ -101,7 +101,7 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
                     )}
                   </td>
                   <td style={{ minWidth: 250 }}>
-                    <PaymentCell b={b} base={base} depositPct={depositPct} currency={cfg.currency || "USD"} t={t} />
+                    <PaymentCell b={b} base={base} depositPct={depositPct} currency={cfg.currency || "USD"} from={cfg.email} t={t} />
                   </td>
                 </tr>
               ))}
@@ -121,7 +121,14 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
 }
 
 type T = (k: string) => string;
-function PaymentCell({ b, base, depositPct, currency, t }: { b: typeof s.bookings.$inferSelect; base: string; depositPct: number; currency: string; t: T }) {
+
+/** Gmail web compose link. Works without a desktop mail app; opens as the site's own Gmail account when it's signed in. */
+function gmailUrl(to: string, subject: string, body: string, from?: string) {
+  const p = new URLSearchParams({ view: "cm", fs: "1", to, su: subject, body });
+  if (from && /@(gmail|googlemail)\.com$/i.test(from)) p.set("authuser", from);
+  return `https://mail.google.com/mail/?${p.toString().replace(/\+/g, "%20")}`;
+}
+function PaymentCell({ b, base, depositPct, currency, from, t }: { b: typeof s.bookings.$inferSelect; base: string; depositPct: number; currency: string; from?: string; t: T }) {
   const link = b.payToken ? `${base}/${b.locale}/pay/${b.payToken}` : "";
   const digits = (b.phone ?? (b.contact.includes("@") ? "" : b.contact)).replace(/\D/g, "");
   const mail = b.email ?? (b.contact.includes("@") ? b.contact : "");
@@ -154,7 +161,7 @@ function PaymentCell({ b, base, depositPct, currency, t }: { b: typeof s.booking
           <div className="row-actions">
             <a className="btn sm ghost" href={link} target="_blank" rel="noopener">{t("Open")}</a>
             {digits.length >= 8 && <a className="btn sm" href={`https://wa.me/${digits}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener">{t("Send on WhatsApp")}</a>}
-            {mail && <a className="btn sm" href={`mailto:${mail}?subject=${encodeURIComponent("Payment link for your booking")}&body=${encodeURIComponent(msg)}`}>{t("Send by email")}</a>}
+            {mail && <a className="btn sm" href={gmailUrl(mail, "Payment link for your booking", msg, from)} target="_blank" rel="noopener">{t("Send by email")}</a>}
           </div>
         </div>
       )}
@@ -164,7 +171,7 @@ function PaymentCell({ b, base, depositPct, currency, t }: { b: typeof s.booking
 }
 
 /** Email + phone of a guest with one-click WhatsApp, call and email buttons. */
-function GuestContact({ b, item, t }: { b: typeof s.bookings.$inferSelect; item: string; t: T }) {
+function GuestContact({ b, item, from, t }: { b: typeof s.bookings.$inferSelect; item: string; from?: string; t: T }) {
   if (!b.email && !b.phone) return <div className="guest-contact"><ContactLink value={b.contact} /></div>;
   const ar = b.locale === "ar";
   const hello = ar
@@ -187,7 +194,7 @@ function GuestContact({ b, item, t }: { b: typeof s.bookings.$inferSelect; item:
         <div className="gc-line">
           <a href={`mailto:${b.email}`} dir="ltr">{b.email}</a>
           <div className="gc-actions">
-            <a className="btn sm ghost" href={`mailto:${b.email}?subject=${encodeURIComponent(`Your booking with Oser Tours: ${item}`)}&body=${encodeURIComponent(hello + "\n\n")}`}>{t("Send email")}</a>
+            <a className="btn sm ghost" href={gmailUrl(b.email, `Your booking with Oser Tours: ${item}`, hello + "\n\n", from)} target="_blank" rel="noopener">{t("Send email")}</a>
           </div>
         </div>
       )}
