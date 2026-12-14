@@ -5,6 +5,7 @@ import { requireSession, getAdminT } from "@/lib/admin";
 import { BOOKING_STATUSES } from "@/lib/admin-constants";
 import { updateBooking, deleteBooking, setBookingPayment, markBookingPaid } from "../actions";
 import { siteUrl } from "@/lib/data";
+import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { Notice } from "@/components/admin/Forms";
 import { SubmitButton, ConfirmButton } from "@/components/admin/Forms";
 
@@ -18,6 +19,12 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
   const cfg = Object.fromEntries(settingRows.map((r) => [r.key, r.value ?? ""])) as Record<string, string>;
   const depositPct = Number(cfg.depositPercent) || 20;
   const base = siteUrl();
+  const [pkgs, exps] = await Promise.all([db.select().from(s.packages), db.select().from(s.experiences)]);
+  const names: Record<string, string> = Object.fromEntries([
+    ...pkgs.map((p) => [p.slug, (p.i18n as Record<string, { name?: string }>)?.en?.name ?? p.slug]),
+    ...exps.map((e) => [e.slug, (e.i18n as Record<string, { title?: string }>)?.en?.title ?? e.slug]),
+  ]);
+  const itemName = (slug: string) => (slug === "enquiry" ? t("Question from the contact page") : names[slug] ?? slug);
   const status = (BOOKING_STATUSES as readonly string[]).includes(sp.status ?? "") ? (sp.status as (typeof BOOKING_STATUSES)[number]) : undefined;
   const page = Math.max(1, Number(sp.page) || 1);
   const where = status ? eq(s.bookings.status, status) : undefined;
@@ -67,11 +74,10 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
                   </td>
                   <td>
                     <b>{b.name}</b>
-                    <br />
-                    <ContactLink value={b.contact} />
+                    <GuestContact b={b} item={itemName(b.item)} t={t} />
                   </td>
                   <td>
-                    {b.item}
+                    {itemName(b.item)}
                     <br />
                     <span className="muted">{b.guests} {t(b.guests === 1 ? "guest" : "guests")}{b.travelDate ? ` · ${b.travelDate}` : ""}</span>
                     {b.message && <p style={{ marginTop: ".3rem", maxWidth: 320, whiteSpace: "pre-wrap" }}>{b.message}</p>}
@@ -117,7 +123,8 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
 type T = (k: string) => string;
 function PaymentCell({ b, base, depositPct, currency, t }: { b: typeof s.bookings.$inferSelect; base: string; depositPct: number; currency: string; t: T }) {
   const link = b.payToken ? `${base}/${b.locale}/pay/${b.payToken}` : "";
-  const digits = b.contact.includes("@") ? "" : b.contact.replace(/\D/g, "");
+  const digits = (b.phone ?? (b.contact.includes("@") ? "" : b.contact)).replace(/\D/g, "");
+  const mail = b.email ?? (b.contact.includes("@") ? b.contact : "");
   const amount = b.amountDue ? `${b.currency} ${Number(b.amountDue).toFixed(2)}` : "";
   const msg = `Hello ${b.name}, here is the secure link to pay ${amount} for your booking (${b.item}):\n${link}`;
   if (b.paymentStatus === "paid")
@@ -147,11 +154,43 @@ function PaymentCell({ b, base, depositPct, currency, t }: { b: typeof s.booking
           <div className="row-actions">
             <a className="btn sm ghost" href={link} target="_blank" rel="noopener">{t("Open")}</a>
             {digits.length >= 8 && <a className="btn sm" href={`https://wa.me/${digits}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener">{t("Send on WhatsApp")}</a>}
-            {b.contact.includes("@") && <a className="btn sm" href={`mailto:${b.contact}?subject=${encodeURIComponent("Payment link for your booking")}&body=${encodeURIComponent(msg)}`}>{t("Send by email")}</a>}
+            {mail && <a className="btn sm" href={`mailto:${mail}?subject=${encodeURIComponent("Payment link for your booking")}&body=${encodeURIComponent(msg)}`}>{t("Send by email")}</a>}
           </div>
         </div>
       )}
       <form action={markBookingPaid}><input type="hidden" name="id" value={b.id} /><button className="btn sm ghost">{t("Mark as paid (cash / transfer)")}</button></form>
+    </div>
+  );
+}
+
+/** Email + phone of a guest with one-click WhatsApp, call and email buttons. */
+function GuestContact({ b, item, t }: { b: typeof s.bookings.$inferSelect; item: string; t: T }) {
+  if (!b.email && !b.phone) return <div className="guest-contact"><ContactLink value={b.contact} /></div>;
+  const ar = b.locale === "ar";
+  const hello = ar
+    ? `مرحباً ${b.name}، معك Oser Tours بخصوص طلب حجزك (${item}).`
+    : `Hello ${b.name}, this is Oser Tours about your booking request (${item}).`;
+  const phone = b.phone ? parsePhoneNumberFromString(b.phone) : undefined;
+  const digits = b.phone?.replace(/\D/g, "") ?? "";
+  return (
+    <div className="guest-contact">
+      {b.phone && (
+        <div className="gc-line">
+          <span><a href={`tel:${b.phone}`} dir="ltr">{phone?.formatInternational() ?? b.phone}</a>{phone?.country && <span className="muted"> · {phone.country}</span>}</span>
+          <div className="gc-actions">
+            <a className="btn sm wa" href={`https://wa.me/${digits}?text=${encodeURIComponent(hello)}`} target="_blank" rel="noopener">WhatsApp</a>
+            <a className="btn sm ghost" href={`tel:${b.phone}`}>{t("Call")}</a>
+          </div>
+        </div>
+      )}
+      {b.email && (
+        <div className="gc-line">
+          <a href={`mailto:${b.email}`} dir="ltr">{b.email}</a>
+          <div className="gc-actions">
+            <a className="btn sm ghost" href={`mailto:${b.email}?subject=${encodeURIComponent(`Your booking with Oser Tours: ${item}`)}&body=${encodeURIComponent(hello + "\n\n")}`}>{t("Send email")}</a>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

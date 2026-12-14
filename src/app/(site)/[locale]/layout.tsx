@@ -40,7 +40,7 @@ function verificationCode(v?: string) {
 const LABEL_KEYS = [
   "nav.home", "nav.packages", "nav.experiences", "nav.about", "nav.blog", "nav.contact", "bookNow",
   "m.title", "m.text", "m.pkg", "m.name", "m.date", "m.guests", "m.email", "m.message", "m.send", "m.agree", "m.agreeLink",
-  "toast.sent", "form.error.invalid", "form.error.rate", "form.error.server", "pay.deposit", "pay.depositNote", "pay.later",
+  "toast.sent", "form.error.invalid", "form.error.rate", "form.error.server", "form.error.phone", "m.emailAddr", "m.phone", "m.country", "pay.deposit", "pay.depositNote", "pay.later",
 ];
 
 export default async function SiteLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {

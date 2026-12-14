@@ -25,7 +25,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
       : []),
   ];
   const labels = Object.fromEntries(
-    ["m.name", "m.email", "m.message", "m.send", "toast.sent", "form.error.invalid", "form.error.rate", "form.error.server", "m.pkg", "opt.enquiry"].map((k) => [k, t(k)]),
+    ["m.name", "m.emailAddr", "m.phone", "m.country", "m.message", "m.send", "toast.sent", "form.error.invalid", "form.error.rate", "form.error.server", "form.error.phone", "m.pkg", "opt.enquiry"].map((k) => [k, t(k)]),
   );
   const mapQuery = settings.mapQuery || settings.address;
 

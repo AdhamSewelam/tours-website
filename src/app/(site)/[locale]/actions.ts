@@ -5,11 +5,14 @@ import { headers } from "next/headers";
 import { db, schema as s } from "@/db";
 import { getSite, formatPrice } from "@/lib/data";
 import { getPayPalConfig, newPayToken } from "@/lib/paypal";
+import { parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js";
 
 const BookingSchema = z.object({
   item: z.string().trim().min(1).max(160),
   name: z.string().trim().min(2).max(160),
-  contact: z.string().trim().min(5).max(190),
+  email: z.string().trim().max(190).email(),
+  phoneCountry: z.string().trim().regex(/^[A-Z]{2}$/),
+  phoneNumber: z.string().trim().min(4).max(30),
   travelDate: z
     .string()
     .trim()
@@ -32,7 +35,7 @@ function tooMany(ip: string) {
   return list.length > 5;
 }
 
-export type BookingResult = { ok: true; payUrl?: string; amount?: string } | { ok: false; error: "invalid" | "rate" | "server" };
+export type BookingResult = { ok: true; payUrl?: string; amount?: string } | { ok: false; error: "invalid" | "rate" | "server" | "phone" };
 
 export async function createBooking(formData: FormData): Promise<BookingResult> {
   const parsed = BookingSchema.safeParse(Object.fromEntries(formData));
@@ -46,13 +49,19 @@ export async function createBooking(formData: FormData): Promise<BookingResult> 
   if (tooMany(ip)) return { ok: false, error: "rate" };
 
   const d = parsed.data;
+  // Phone in international format (+201001234567); the leading 0 of local numbers is handled.
+  const phoneObj = parsePhoneNumberFromString(d.phoneNumber, d.phoneCountry as CountryCode);
+  if (!phoneObj || !phoneObj.isPossible()) return { ok: false, error: "phone" };
+  const phone = phoneObj.number;
   try {
     const deposit = await depositFor(d.item, d.guests).catch(() => null);
     const payToken = deposit ? newPayToken() : null;
     await db.insert(s.bookings).values({
       item: d.item,
       name: d.name,
-      contact: d.contact,
+      contact: d.email,
+      email: d.email.toLowerCase(),
+      phone,
       travelDate: d.travelDate || null,
       guests: d.guests,
       message: d.message || null,

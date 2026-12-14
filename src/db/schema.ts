@@ -170,6 +170,8 @@ export const bookings = mysqlTable(
     item: varchar("item", { length: 160 }).notNull(),
     name: varchar("name", { length: 160 }).notNull(),
     contact: varchar("contact", { length: 190 }).notNull(),
+    email: varchar("email", { length: 190 }),
+    phone: varchar("phone", { length: 40 }),
     travelDate: date("travel_date", { mode: "string" }),
     guests: int("guests").notNull().default(1),
     message: text("message"),

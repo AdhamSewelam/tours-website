@@ -17,9 +17,9 @@ export async function GET(req: Request) {
     ? eq(s.bookings.status, status as (typeof BOOKING_STATUSES)[number])
     : undefined;
   const rows = await db.select().from(s.bookings).where(where).orderBy(desc(s.bookings.createdAt));
-  const head = ["id", "received", "status", "name", "contact", "item", "guests", "travel_date", "language", "message", "notes"];
+  const head = ["id", "received", "status", "name", "email", "phone", "contact", "item", "guests", "travel_date", "language", "message", "notes"];
   const lines = rows.map((b) =>
-    [b.id, b.createdAt.toISOString(), b.status, b.name, b.contact, b.item, b.guests, b.travelDate, b.locale, b.message, b.notes]
+    [b.id, b.createdAt.toISOString(), b.status, b.name, b.email ?? "", b.phone ?? "", b.contact, b.item, b.guests, b.travelDate, b.locale, b.message, b.notes]
       .map(esc)
       .join(","),
   );

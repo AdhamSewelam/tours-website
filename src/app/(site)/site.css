@@ -529,3 +529,12 @@ body:has(.pay-page) .nav:not(.scrolled){background:var(--nile)}
 .btn-ghost-dark svg{width:20px;height:20px}
 .pay-offer{display:grid;gap:.6rem;margin-top:.8rem;padding-top:.8rem;border-top:1px solid rgba(18,52,59,.1)}
 .pay-offer p{margin:0;font-size:.9rem}
+
+/* ---------- Phone field with country code ---------- */
+.phone-field{display:flex;gap:.5rem}
+.phone-cc{position:relative;flex:none;display:flex;align-items:center;padding:.8rem .9rem;border-radius:12px;border:1px solid var(--line);background:var(--sand);color:var(--ink);font-weight:500;white-space:nowrap;cursor:pointer}
+.phone-cc span::after{content:"";display:inline-block;width:.4em;height:.4em;margin-inline-start:.45em;border-inline-end:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-.2em) rotate(45deg);opacity:.6}
+.field .phone-cc select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;border:0}
+.phone-cc:focus-within{outline:2px solid var(--clay)}
+.phone-field input{flex:1;min-width:0}
+.contact-form .phone-cc{background:#fff}

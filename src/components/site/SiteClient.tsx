@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { PhoneField } from "./PhoneField";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createBooking } from "@/app/(site)/[locale]/actions";
@@ -346,8 +347,12 @@ export function BookingModal({
               </div>
             </div>
             <div className="field">
-              <label htmlFor="f-contact">{labels["m.email"]}</label>
-              <input id="f-contact" name="contact" required minLength={5} />
+              <label htmlFor="f-email">{labels["m.emailAddr"]}</label>
+              <input id="f-email" name="email" type="email" autoComplete="email" required dir="ltr" />
+            </div>
+            <div className="field">
+              <label htmlFor="f-phone">{labels["m.phone"]}</label>
+              <PhoneField id="f-phone" locale={locale} label={labels["m.phone"]} countryLabel={labels["m.country"]} />
             </div>
             <div className="field">
               <label htmlFor="f-msg">{labels["m.message"]}</label>
@@ -405,8 +410,12 @@ export function ContactForm({ locale, labels }: { locale: string; labels: Labels
         <input id="c-name" name="name" required minLength={2} autoComplete="name" />
       </div>
       <div className="field">
-        <label htmlFor="c-contact">{labels["m.email"]}</label>
-        <input id="c-contact" name="contact" required minLength={5} />
+        <label htmlFor="c-email">{labels["m.emailAddr"]}</label>
+        <input id="c-email" name="email" type="email" autoComplete="email" required dir="ltr" />
+      </div>
+      <div className="field">
+        <label htmlFor="c-phone">{labels["m.phone"]}</label>
+        <PhoneField id="c-phone" locale={locale} label={labels["m.phone"]} countryLabel={labels["m.country"]} />
       </div>
       <div className="field">
         <label htmlFor="c-msg">{labels["m.message"]}</label>

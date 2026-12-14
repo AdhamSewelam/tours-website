@@ -223,7 +223,11 @@
   "pay.test": "Test mode: no real money is charged.",
   "pay.deposit": "Pay deposit now",
   "pay.depositNote": "Secure your booking with a deposit through PayPal, or wait for our reply.",
-  "pay.later": "Later"
+  "pay.later": "Later",
+  "m.emailAddr": "Email",
+  "m.phone": "WhatsApp / phone number",
+  "m.country": "Country code",
+  "form.error.phone": "Please check your phone number and country code."
  },
  "ar": {
   "brand": "شعارك هنا",
@@ -449,7 +453,11 @@
   "pay.test": "وضع التجربة: لن يتم خصم أي أموال حقيقية.",
   "pay.deposit": "ادفع العربون الآن",
   "pay.depositNote": "أكّد حجزك بدفع العربون عبر PayPal، أو انتظر ردنا.",
-  "pay.later": "لاحقاً"
+  "pay.later": "لاحقاً",
+  "m.emailAddr": "البريد الإلكتروني",
+  "m.phone": "رقم واتساب / الهاتف",
+  "m.country": "كود الدولة",
+  "form.error.phone": "يرجى التأكد من رقم الهاتف وكود الدولة."
  },
  "de": {
   "brand": "Ihr Logo",
@@ -675,7 +683,11 @@
   "seo.faq.title": "Ägypten-Reise FAQ | Buchung, Zahlung, Ballon",
   "seo.faq.desc": "Antworten zu Buchung, Zahlung, Gratis-Extras, Ballonfahrt und der besten Reisezeit für Ägypten.",
   "seo.blog.title": "Ägypten-Reiseführer & Tipps | Oser Tours",
-  "seo.blog.desc": "Praktische Reisetipps von lokalen Experten: beste Reisezeit, Tipps zur Ballonfahrt, Felukenfahrten und mehr."
+  "seo.blog.desc": "Praktische Reisetipps von lokalen Experten: beste Reisezeit, Tipps zur Ballonfahrt, Felukenfahrten und mehr.",
+  "m.emailAddr": "E-Mail",
+  "m.phone": "WhatsApp- / Telefonnummer",
+  "m.country": "Ländervorwahl",
+  "form.error.phone": "Bitte prüfen Sie Ihre Telefonnummer und Ländervorwahl."
  },
  "fr": {
   "brand": "Votre logo",
@@ -901,7 +913,11 @@
   "seo.faq.title": "FAQ voyage en Égypte | Réservation, paiement, montgolfière",
   "seo.faq.desc": "Réponses sur la réservation, le paiement, les extras offerts, la montgolfière et la meilleure période pour visiter l’Égypte.",
   "seo.blog.title": "Guides et conseils de voyage en Égypte | Oser Tours",
-  "seo.blog.desc": "Guides pratiques d’experts locaux : meilleure période, conseils montgolfière, balades en felouque et plus."
+  "seo.blog.desc": "Guides pratiques d’experts locaux : meilleure période, conseils montgolfière, balades en felouque et plus.",
+  "m.emailAddr": "E-mail",
+  "m.phone": "Numéro WhatsApp / téléphone",
+  "m.country": "Indicatif pays",
+  "form.error.phone": "Vérifiez votre numéro de téléphone et l’indicatif pays."
  },
  "zh": {
   "brand": "您的标志",
@@ -1127,7 +1143,11 @@
   "seo.faq.title": "埃及旅行常见问题｜预订、付款、热气球",
   "seo.faq.desc": "关于预订、付款、免费项目、热气球以及埃及最佳旅行时间的解答。",
   "seo.blog.title": "埃及旅行指南与贴士｜Oser Tours",
-  "seo.blog.desc": "本地专家撰写的实用埃及旅行指南：最佳旅行时间、热气球贴士、三桅帆船等。"
+  "seo.blog.desc": "本地专家撰写的实用埃及旅行指南：最佳旅行时间、热气球贴士、三桅帆船等。",
+  "m.emailAddr": "电子邮箱",
+  "m.phone": "WhatsApp / 电话号码",
+  "m.country": "国家/地区代码",
+  "form.error.phone": "请检查您的电话号码和国家代码。"
  },
  "it": {
   "brand": "Il tuo logo",
@@ -1353,7 +1373,11 @@
   "seo.faq.title": "Domande sul viaggio in Egitto | Prenotazione e pagamento",
   "seo.faq.desc": "Risposte su prenotazione, pagamento, extra gratuiti, mongolfiera e il periodo migliore per visitare l’Egitto.",
   "seo.blog.title": "Guide e consigli di viaggio in Egitto | Oser Tours",
-  "seo.blog.desc": "Guide pratiche di esperti locali: periodo migliore, consigli per la mongolfiera, gite in feluca e altro."
+  "seo.blog.desc": "Guide pratiche di esperti locali: periodo migliore, consigli per la mongolfiera, gite in feluca e altro.",
+  "m.emailAddr": "Email",
+  "m.phone": "Numero WhatsApp / telefono",
+  "m.country": "Prefisso internazionale",
+  "form.error.phone": "Controlla il numero di telefono e il prefisso."
  },
  "es": {
   "brand": "Tu logo",
@@ -1579,7 +1603,11 @@
   "pay.test": "Modo de prueba: no se cobra dinero real.",
   "pay.deposit": "Pagar la señal ahora",
   "pay.depositNote": "Asegura tu reserva con una señal a través de PayPal, o espera nuestra respuesta.",
-  "pay.later": "Más tarde"
+  "pay.later": "Más tarde",
+  "m.emailAddr": "Email",
+  "m.phone": "Número de WhatsApp / teléfono",
+  "m.country": "Prefijo del país",
+  "form.error.phone": "Revisa tu número de teléfono y el prefijo del país."
  },
  "pt": {
   "brand": "Seu logo",
@@ -1805,7 +1833,11 @@
   "pay.test": "Modo de teste: nenhum valor real é cobrado.",
   "pay.deposit": "Pagar o sinal agora",
   "pay.depositNote": "Garanta a sua reserva com um sinal pelo PayPal, ou aguarde a nossa resposta.",
-  "pay.later": "Depois"
+  "pay.later": "Depois",
+  "m.emailAddr": "Email",
+  "m.phone": "Número de WhatsApp / telefone",
+  "m.country": "Código do país",
+  "form.error.phone": "Verifique o número de telefone e o código do país."
  },
  "tr": {
   "brand": "Logonuz",
@@ -2031,7 +2063,11 @@
   "pay.test": "Test modu: gerçek para çekilmez.",
   "pay.deposit": "Ön ödemeyi şimdi yap",
   "pay.depositNote": "Rezervasyonunuzu PayPal ile ön ödeme yaparak güvenceye alın veya yanıtımızı bekleyin.",
-  "pay.later": "Daha sonra"
+  "pay.later": "Daha sonra",
+  "m.emailAddr": "E-posta",
+  "m.phone": "WhatsApp / telefon numarası",
+  "m.country": "Ülke kodu",
+  "form.error.phone": "Lütfen telefon numaranızı ve ülke kodunu kontrol edin."
  },
  "ru": {
   "brand": "Ваш логотип",
@@ -2257,7 +2293,11 @@
   "pay.test": "Тестовый режим: реальные деньги не списываются.",
   "pay.deposit": "Внести предоплату",
   "pay.depositNote": "Закрепите бронь предоплатой через PayPal или дождитесь нашего ответа.",
-  "pay.later": "Позже"
+  "pay.later": "Позже",
+  "m.emailAddr": "Email",
+  "m.phone": "Номер WhatsApp / телефона",
+  "m.country": "Код страны",
+  "form.error.phone": "Проверьте номер телефона и код страны."
  },
  "ja": {
   "brand": "ロゴ",
@@ -2483,6 +2523,10 @@
   "pay.test": "テストモード：実際の請求は発生しません。",
   "pay.deposit": "今すぐ予約金を支払う",
   "pay.depositNote": "PayPalで予約金をお支払いいただくとご予約を確保できます。私たちからの返信をお待ちいただくこともできます。",
-  "pay.later": "あとで"
+  "pay.later": "あとで",
+  "m.emailAddr": "メールアドレス",
+  "m.phone": "WhatsApp／電話番号",
+  "m.country": "国番号",
+  "form.error.phone": "電話番号と国番号をご確認ください。"
  }
 }
