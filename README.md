@@ -2,7 +2,7 @@
 
 Next.js 15 (App Router) site for an Egypt tours & travel company, with:
 
-- **Public website** in 11 languages (English, Arabic with right-to-left layout, German, French, Chinese, Italian) at `/en`, `/ar`, `/de`, `/fr`, `/zh`, `/it`. Visitors going to `/` are sent to their browser language.
+- **Public website** in 11 languages (English, Arabic with right-to-left layout, German, French, Spanish, Italian, Portuguese, Russian, Turkish, Chinese, Japanese) at `/en`, `/ar`, `/de`, `/fr`, `/es`, `/it`, `/pt`, `/ru`, `/tr`, `/zh`, `/ja`. Visitors going to `/` are sent to their browser language.
 
   Pages (each under `/<language>`):
 

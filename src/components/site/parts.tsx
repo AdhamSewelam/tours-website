@@ -313,7 +313,9 @@ export function Footer({ site, locale, t }: { site: SiteData; locale: string; t:
         </div>
         <div className="foot-bottom">
           <span>© {new Date().getFullYear()} {brandName}. {t("foot.rights")}</span>
+          {/* Developer credit hidden for now — remove the comment marks to show it again:
           <span className="foot-credit">Developed By <a href="https://sewelamx.com" target="_blank" rel="noopener">SEWELAMX</a></span>
+          */}
         </div>
       </div>
     </footer>
