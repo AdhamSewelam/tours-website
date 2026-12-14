@@ -26,6 +26,14 @@ html[lang="zh"]{
 }
 html[lang="zh"] .eyebrow,html[lang="zh"] .pkg-tag,html[lang="zh"] .badge-free,html[lang="zh"] footer h4{letter-spacing:.05em}
 html[lang="zh"] .hero h1 em{font-style:normal}
+html[lang="ja"]{
+--font-display:"Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", serif;
+--font-body:"Noto Sans JP", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+}
+html[lang="ja"] .eyebrow,html[lang="ja"] .pkg-tag,html[lang="ja"] .badge-free,html[lang="ja"] footer h4{letter-spacing:.05em}
+html[lang="ja"] .hero h1 em{font-style:normal}
+html[lang="ja"] h1,html[lang="ja"] h2,html[lang="ja"] h3,html[lang="zh"] h1,html[lang="zh"] h2,html[lang="zh"] h3{word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
+html[lang="ru"] h2,html[lang="ru"] h3,html[lang="tr"] h2,html[lang="pt"] h2,html[lang="es"] h2{overflow-wrap:break-word}
 html[lang="de"] h2,html[lang="de"] h3{overflow-wrap:break-word}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-top:84px}

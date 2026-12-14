@@ -3,8 +3,13 @@ export const LOCALES = [
   { code: "ar", label: "العربية", short: "ع", dir: "rtl" },
   { code: "de", label: "Deutsch", short: "DE", dir: "ltr" },
   { code: "fr", label: "Français", short: "FR", dir: "ltr" },
-  { code: "zh", label: "简体中文", short: "中文", dir: "ltr" },
+  { code: "es", label: "Español", short: "ES", dir: "ltr" },
   { code: "it", label: "Italiano", short: "IT", dir: "ltr" },
+  { code: "pt", label: "Português", short: "PT", dir: "ltr" },
+  { code: "ru", label: "Русский", short: "RU", dir: "ltr" },
+  { code: "tr", label: "Türkçe", short: "TR", dir: "ltr" },
+  { code: "zh", label: "简体中文", short: "中文", dir: "ltr" },
+  { code: "ja", label: "日本語", short: "日本語", dir: "ltr" },
 ] as const;
 
 export type Locale = (typeof LOCALES)[number]["code"];

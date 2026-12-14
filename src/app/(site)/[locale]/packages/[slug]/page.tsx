@@ -64,7 +64,7 @@ export default async function PackageDetail({ params }: P) {
                 <ol className="timeline">
                   {itinerary.map((d, i) => (
                     <li key={i}>
-                      <span className="day">{locale === "zh" ? `${t("d.day")}${i + 1}天` : `${t("d.day")} ${i + 1}`}</span>
+                      <span className="day">{locale === "zh" ? `${t("d.day")}${i + 1}天` : locale === "ja" ? `${i + 1}${t("d.day")}` : `${t("d.day")} ${i + 1}`}</span>
                       <h3>{d.title}</h3>
                       {d.text && <p>{d.text}</p>}
                     </li>

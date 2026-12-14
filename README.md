@@ -2,7 +2,7 @@
 
 Next.js 15 (App Router) site for an Egypt tours & travel company, with:
 
-- **Public website** in 6 languages (English, Arabic with right-to-left layout, German, French, Chinese, Italian) at `/en`, `/ar`, `/de`, `/fr`, `/zh`, `/it`. Visitors going to `/` are sent to their browser language.
+- **Public website** in 11 languages (English, Arabic with right-to-left layout, German, French, Chinese, Italian) at `/en`, `/ar`, `/de`, `/fr`, `/zh`, `/it`. Visitors going to `/` are sent to their browser language.
 
   Pages (each under `/<language>`):
 
@@ -127,7 +127,7 @@ If something fails: the app's **Deployments** (build log) and **Runtime logs** i
 | Gallery | Photos, captions, size in the grid |
 | FAQ | Questions and answers on the FAQ page |
 | Travel guides | Write, publish or hide articles |
-| Site texts | Every heading, button and sentence, in all 6 languages. Empty = shows English |
+| Site texts | Every heading, button and sentence, in all 11 languages. Empty = shows English |
 | Policies & pages | Booking & cancellation, terms, privacy… shown in the footer at `/policies/<link>`. Add your own pages too. **Samples: have them checked by a lawyer** |
 | Settings *(admins)* | Brand name (first word = big logo text, the rest = small word under it, e.g. "Oser Tours"), show/hide the small word, contact details, social links, main photos, balloon price, prototype banner |
 | Users *(admins)* | Add admins/editors, reset passwords, disable accounts |

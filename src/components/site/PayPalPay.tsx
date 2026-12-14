@@ -8,7 +8,7 @@ declare global {
   interface Window { paypal?: PayPalNS }
 }
 
-const PP_LOCALE: Record<string, string> = { en: "en_US", ar: "ar_EG", de: "de_DE", fr: "fr_FR", zh: "zh_CN", it: "it_IT" };
+const PP_LOCALE: Record<string, string> = { en: "en_US", ar: "ar_EG", de: "de_DE", fr: "fr_FR", es: "es_ES", it: "it_IT", pt: "pt_BR", ru: "ru_RU", tr: "tr_TR", zh: "zh_CN", ja: "ja_JP" };
 
 /** PayPal Smart Buttons (PayPal account, cards). The amount comes from the server, never from the page. */
 export function PayPalPay({ clientId, currency, token, locale, labels }: { clientId: string; currency: string; token: string; locale: string; labels: { paid: string; paidText: string; error: string } }) {

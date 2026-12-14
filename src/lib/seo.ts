@@ -15,7 +15,7 @@ export const SEO_PAGES = [
 ] as const;
 export type SeoPageKey = (typeof SEO_PAGES)[number]["key"];
 
-const OG_LOCALE: Record<string, string> = { en: "en_US", ar: "ar_EG", de: "de_DE", fr: "fr_FR", zh: "zh_CN", it: "it_IT" };
+const OG_LOCALE: Record<string, string> = { en: "en_US", ar: "ar_EG", de: "de_DE", fr: "fr_FR", es: "es_ES", it: "it_IT", pt: "pt_BR", ru: "ru_RU", tr: "tr_TR", zh: "zh_CN", ja: "ja_JP" };
 
 /** A text from the content table in this language only (no English fallback). */
 export function own(site: SiteData, locale: string, key: string) {
