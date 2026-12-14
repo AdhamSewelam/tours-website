@@ -1,7 +1,8 @@
 import { and, eq } from "drizzle-orm";
 import type { MySql2Database } from "drizzle-orm/mysql2";
 import * as s from "../db/schema";
-import { SETTINGS } from "../../scripts/demo-data";
+import { SETTINGS, PACKAGES, EXPERIENCES, EXTRAS, GALLERY, FAQS, POSTS } from "../../scripts/demo-data";
+import { CONTENT_TRANSLATIONS } from "../../scripts/content-translations";
 import { POLICIES, POLICY_VERSION } from "../../scripts/policies";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -30,6 +31,11 @@ const MARKER = "upgrade.policies";
  * Real edits made in the dashboard are never overwritten.
  */
 export async function runUpgrades(db: DB) {
+  await upgradeContactsAndPolicies(db);
+  await addContentTranslations(db);
+}
+
+async function upgradeContactsAndPolicies(db: DB) {
   const [m] = await db.select().from(s.settings).where(eq(s.settings.key, MARKER));
   if (m?.value === POLICY_VERSION) return;
 
@@ -53,4 +59,70 @@ export async function runUpgrades(db: DB) {
   }
 
   await db.insert(s.settings).values({ key: MARKER, value: POLICY_VERSION }).onDuplicateKeyUpdate({ set: { value: POLICY_VERSION } });
+}
+
+/* ---------------- Translations of the demo content ---------------- */
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Any = any;
+const LANGS_MARKER = "upgrade.contentLangs";
+const LANGS_VERSION = () => Object.keys(CONTENT_TRANSLATIONS).sort().join(",");
+const same = (a?: string, b?: string) => !!a && !!b && a.trim() === b.trim();
+
+/**
+ * Adds the translated texts to the packages, experiences, extras, gallery, FAQ,
+ * guides and policies already in the database. Only fills languages that are
+ * still empty, and only on records whose English text is still the demo text,
+ * so nothing the client wrote is replaced.
+ */
+async function addContentTranslations(db: DB) {
+  const version = LANGS_VERSION();
+  const [m] = await db.select().from(s.settings).where(eq(s.settings.key, LANGS_MARKER));
+  if (m?.value === version) return;
+  const langs = Object.keys(CONTENT_TRANSLATIONS);
+  const empty = (o: Any, l: string) => !o?.[l] || (typeof o[l] === "object" && !Array.isArray(o[l]) && !Object.values(o[l]).some(Boolean)) || (Array.isArray(o[l]) && !o[l].length);
+
+  for (const row of await db.select().from(s.packages)) {
+    const demo = (PACKAGES as Any[]).find((p) => p.slug === row.slug);
+    if (!demo || !same((row.i18n as Any)?.en?.name, demo.i18n.en.name)) continue;
+    const i18n: Any = { ...(row.i18n as Any) }, inc: Any = { ...(row.inclusions as Any) }, exc: Any = { ...(row.excluded as Any) }, itin: Any = { ...(row.itinerary as Any) };
+    let changed = false;
+    for (const l of langs) {
+      if (empty(i18n, l) && demo.i18n[l]) { i18n[l] = demo.i18n[l]; changed = true; }
+      if (empty(inc, l) && demo.inclusions[l]) { inc[l] = demo.inclusions[l]; changed = true; }
+      if (empty(exc, l) && demo.excluded[l]) { exc[l] = demo.excluded[l]; changed = true; }
+      if (empty(itin, l) && demo.itinerary[l]) { itin[l] = demo.itinerary[l]; changed = true; }
+    }
+    if (changed) await db.update(s.packages).set({ i18n, inclusions: inc, excluded: exc, itinerary: itin }).where(eq(s.packages.id, row.id));
+  }
+
+  for (const row of await db.select().from(s.experiences)) {
+    const demo = (EXPERIENCES as Any[]).find((e) => e.slug === row.slug);
+    if (!demo || !same((row.i18n as Any)?.en?.title, demo.i18n.en.title)) continue;
+    const i18n: Any = { ...(row.i18n as Any) }, hl: Any = { ...(row.highlights as Any) };
+    let changed = false;
+    for (const l of langs) {
+      if (empty(i18n, l) && demo.i18n[l]) { i18n[l] = demo.i18n[l]; changed = true; }
+      if (empty(hl, l) && demo.highlights[l]) { hl[l] = demo.highlights[l]; changed = true; }
+    }
+    if (changed) await db.update(s.experiences).set({ i18n, highlights: hl }).where(eq(s.experiences.id, row.id));
+  }
+
+  const fill = async (rows: Any[], findDemo: (r: Any) => Any, update: (id: number, i18n: Any) => Promise<unknown>) => {
+    for (const row of rows) {
+      const demo = findDemo(row);
+      if (!demo) continue;
+      const i18n: Any = { ...row.i18n };
+      let changed = false;
+      for (const l of langs) if (empty(i18n, l) && demo[l]) { i18n[l] = demo[l]; changed = true; }
+      if (changed) await update(row.id, i18n);
+    }
+  };
+  await fill(await db.select().from(s.extras), (r) => (EXTRAS as Any[]).find((x) => same(x.i18n.en.title, r.i18n?.en?.title))?.i18n, (id, i18n) => db.update(s.extras).set({ i18n }).where(eq(s.extras.id, id)));
+  await fill(await db.select().from(s.gallery), (r) => (GALLERY as Any[]).find((g) => same(g[2].en.caption, r.i18n?.en?.caption))?.[2], (id, i18n) => db.update(s.gallery).set({ i18n }).where(eq(s.gallery.id, id)));
+  await fill(await db.select().from(s.faqs), (r) => (FAQS as Any[]).find((f) => same(f.en.question, r.i18n?.en?.question)), (id, i18n) => db.update(s.faqs).set({ i18n }).where(eq(s.faqs.id, id)));
+  await fill(await db.select().from(s.posts), (r) => (POSTS as Any[]).find((p) => p.slug === r.slug && same(p.i18n.en.title, r.i18n?.en?.title))?.i18n, (id, i18n) => db.update(s.posts).set({ i18n }).where(eq(s.posts.id, id)));
+  await fill(await db.select().from(s.sitePages), (r) => (POLICIES as Any[]).find((p) => p.slug === r.slug && same(p.i18n.en.title, r.i18n?.en?.title))?.i18n, (id, i18n) => db.update(s.sitePages).set({ i18n }).where(eq(s.sitePages.id, id)));
+
+  await db.insert(s.settings).values({ key: LANGS_MARKER, value: version }).onDuplicateKeyUpdate({ set: { value: version } });
 }

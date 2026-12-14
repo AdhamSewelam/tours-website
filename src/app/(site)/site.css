@@ -375,7 +375,7 @@ html[dir="rtl"] .text-link svg.flip{transform:none}
 .book-card .btn{width:100%}
 .facts{display:grid;gap:.5rem;border-block:1px solid var(--line);padding-block:1rem;margin-block:.4rem}
 .facts div{display:flex;justify-content:space-between;gap:1rem;font-size:.92rem}
-.facts dt{color:var(--muted)}
+.facts dt{color:var(--muted);white-space:nowrap;flex:none}
 .facts dd{font-weight:600;text-align:end}
 .muted-note{font-size:.85rem;color:var(--muted)}
 .timeline{list-style:none;position:relative;display:grid;gap:1.6rem;padding-inline-start:2rem;margin-top:1.5rem}

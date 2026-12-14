@@ -64,7 +64,7 @@ Dashboard: <http://localhost:3000/admin> with `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
 
 ### Demo content
 
-A fresh database is filled with **Oser Tours demo content**: 4 packages with prices ($260–$1,690), itineraries and included / not included; 6 experiences (felucca free, Nile cruise $480, balloon $95, Karnak & Luxor $65, Abu Simbel $140, Giza $55); free extras (felucca, 2 bottles of water per person per day, hotel pick-up); gallery, FAQ, 3 travel guides and 3 policies (booking & cancellation, terms, privacy). Packages, experiences, FAQ, guides and policies are in English + Arabic (other languages show English until you translate them in the dashboard).
+A fresh database is filled with **Oser Tours demo content**: 4 packages with prices ($260–$1,690), itineraries and included / not included; 6 experiences (felucca free, Nile cruise $480, balloon $95, Karnak & Luxor $65, Abu Simbel $140, Giza $55); free extras (felucca, 2 bottles of water per person per day, hotel pick-up); gallery, FAQ, 3 travel guides and 3 policies (booking & cancellation, terms, privacy). Everything, including packages, experiences, FAQ, guides and policies, is translated into all 11 languages (`scripts/seed-data/content-i18n/`). Existing databases get the missing languages automatically on the next start, without touching texts you edited.
 
 Already have a database with the old prototype content? Replace it with the demo content (bookings and users are kept):
 

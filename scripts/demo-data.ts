@@ -428,4 +428,31 @@ export const POSTS: { slug: string; coverUrl: string; i18n: L; daysAgo: number }
 ];
 
 // Policy pages live in ./policies.ts
-export { POLICIES as SITE_PAGES } from "./policies";
+import { POLICIES } from "./policies";
+import { CONTENT_TRANSLATIONS } from "./content-translations";
+export { POLICIES as SITE_PAGES };
+
+/* Add the other languages (de, fr, es, …) to the demo content above. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Any = any;
+for (const [lang, c] of Object.entries(CONTENT_TRANSLATIONS)) {
+  for (const p of PACKAGES as Any[]) {
+    const t = c.packages[p.slug];
+    if (!t) continue;
+    p.i18n[lang] = t.i18n;
+    if (t.inclusions) p.inclusions[lang] = t.inclusions;
+    if (t.excluded) p.excluded[lang] = t.excluded;
+    if (t.itinerary) p.itinerary[lang] = t.itinerary;
+  }
+  for (const e of EXPERIENCES as Any[]) {
+    const t = c.experiences[e.slug];
+    if (!t) continue;
+    e.i18n[lang] = t.i18n;
+    if (t.highlights) e.highlights[lang] = t.highlights;
+  }
+  (EXTRAS as Any[]).forEach((x, i) => c.extras[i] && (x.i18n[lang] = c.extras[i]));
+  (GALLERY as Any[]).forEach((g, i) => c.gallery[i] && (g[2][lang] = { caption: c.gallery[i] }));
+  (FAQS as Any[]).forEach((f, i) => c.faqs[i] && (f[lang] = c.faqs[i]));
+  for (const p of POSTS as Any[]) if (c.posts[p.slug]) p.i18n[lang] = c.posts[p.slug];
+  for (const p of POLICIES as Any[]) if (c.policies[p.slug]) p.i18n[lang] = c.policies[p.slug];
+}
