@@ -7,6 +7,7 @@ import { updateBooking, deleteBooking, setBookingPayment, markBookingPaid } from
 import { siteUrl } from "@/lib/data";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { Notice } from "@/components/admin/Forms";
+import { markBookingsSeen } from "@/lib/booking-alert";
 import { SubmitButton, ConfirmButton } from "@/components/admin/Forms";
 
 const PAGE = 50;
@@ -14,6 +15,7 @@ const PAGE = 50;
 export default async function Bookings({ searchParams }: { searchParams: Promise<{ status?: string; page?: string; saved?: string; error?: string }> }) {
   const t = await getAdminT();
   const session = await requireSession();
+  await markBookingsSeen(session.uid);
   const sp = await searchParams;
   const settingRows = await db.select().from(s.settings);
   const cfg = Object.fromEntries(settingRows.map((r) => [r.key, r.value ?? ""])) as Record<string, string>;

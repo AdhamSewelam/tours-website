@@ -102,3 +102,11 @@ html[dir="rtl"] td,html[dir="rtl"] td p,html[dir="rtl"] textarea,html[dir="rtl"]
 .gc-line span{white-space:nowrap}
 .btn.wa{background:#25D366;border-color:#25D366;color:#fff}
 .btn.wa:hover{background:#1ebe5b}
+/* Booking alarm */
+.booking-alarm{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:.8rem;background:#b3261e;color:#fff;padding:.7rem 1rem;border-radius:12px;margin-bottom:1rem;box-shadow:0 6px 20px rgba(179,38,30,.35);animation:ba-pulse 1.2s ease-in-out infinite}
+.booking-alarm .ba-bell{font-size:1.4rem;animation:ba-ring 1s ease-in-out infinite;display:inline-block}
+.booking-alarm .ba-text{display:grid;gap:.1rem;flex:1}
+.booking-alarm small{opacity:.9;font-size:.8rem}
+.booking-alarm .btn{background:#fff;color:#b3261e;border-color:#fff;white-space:nowrap}
+@keyframes ba-pulse{50%{box-shadow:0 6px 28px rgba(179,38,30,.7)}}
+@keyframes ba-ring{0%,100%{transform:rotate(0)}20%{transform:rotate(-18deg)}40%{transform:rotate(14deg)}60%{transform:rotate(-8deg)}}

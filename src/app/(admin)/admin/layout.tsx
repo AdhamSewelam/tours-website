@@ -8,6 +8,8 @@ import { SideNav } from "@/components/admin/SideNav";
 import { AdminLangProvider } from "@/components/admin/AdminLang";
 import { LangSwitch } from "@/components/admin/LangSwitch";
 import { Logo } from "@/components/Logo";
+import { BookingAlarm } from "@/components/admin/BookingAlarm";
+import { unseenBookings } from "@/lib/booking-alert";
 import "./admin.css";
 
 export const metadata: Metadata = { title: "Dashboard", robots: { index: false, follow: false } };
@@ -37,6 +39,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   }
 
   const [{ n: newBookings }] = await db.select({ n: count() }).from(s.bookings).where(eq(s.bookings.status, "new"));
+  const unseen = await unseenBookings(session.uid);
   const [{ value: brand } = { value: "Tours" }] = await db.select({ value: s.settings.value }).from(s.settings).where(eq(s.settings.key, "brandName"));
 
   return (
@@ -63,7 +66,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                 </form>
               </div>
             </aside>
-            <main className="main">{children}</main>
+            <main className="main"><BookingAlarm initialUnseen={unseen} />{children}</main>
           </div>
         </AdminLangProvider>
       </body>
