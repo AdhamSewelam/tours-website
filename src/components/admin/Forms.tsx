@@ -98,7 +98,7 @@ export function ImageField({ name, label, value }: { name: string; label: string
     <label className="f">
       {t(label)}
       <small>{t("Paste an image link (for example from Unsplash, your hosting, or Google Drive public link).")}</small>
-      <input type="url" name={name} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" />
+      <input type="text" inputMode="url" dir="ltr" name={name} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://… or /media/…" />
       {url && <img src={url} alt="" className="preview" />}
     </label>
   );

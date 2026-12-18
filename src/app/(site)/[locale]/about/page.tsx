@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { staticPageMeta } from "@/lib/seo";
 import { loadPage } from "@/lib/page";
-import { PageHero, RichText, WhyGrid, CtaBand } from "@/components/site/parts";
+import { PageHero, RichText, WhyGrid, CtaBand, TrustSection } from "@/components/site/parts";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { site, locale, t } = await loadPage(params);
@@ -43,6 +43,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
           <WhyGrid t={t} />
         </div>
       </section>
+      <TrustSection settings={settings} t={t} />
       <CtaBand locale={locale} t={t} />
     </main>
   );

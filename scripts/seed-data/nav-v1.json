@@ -1,0 +1,28 @@
+{
+ "nav.packages": {
+  "en": "Packages",
+  "ar": "الباقات",
+  "de": "Pakete",
+  "fr": "Forfaits",
+  "zh": "旅游套餐",
+  "it": "Pacchetti",
+  "es": "Paquetes",
+  "pt": "Pacotes",
+  "tr": "Paketler",
+  "ru": "Туры",
+  "ja": "ツアー"
+ },
+ "nav.experiences": {
+  "en": "Experiences",
+  "ar": "التجارب",
+  "de": "Erlebnisse",
+  "fr": "Expériences",
+  "zh": "特色体验",
+  "it": "Esperienze",
+  "es": "Experiencias",
+  "pt": "Experiências",
+  "tr": "Deneyimler",
+  "ru": "Впечатления",
+  "ja": "体験"
+ }
+}

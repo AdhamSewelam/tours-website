@@ -239,6 +239,8 @@ export function BookingModal({
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
   const [offer, setOffer] = useState<{ url: string; amount: string } | null>(null);
+  const [minDate, setMinDate] = useState<string | undefined>(undefined);
+  useEffect(() => setMinDate(new Date().toLocaleDateString("en-CA")), []);
   const nameRef = useRef<HTMLInputElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
 
@@ -339,7 +341,7 @@ export function BookingModal({
             <div className="field-row">
               <div className="field">
                 <label htmlFor="f-date">{labels["m.date"]}</label>
-                <input id="f-date" name="travelDate" type="date" />
+                <input id="f-date" name="travelDate" type="date" min={minDate} />
               </div>
               <div className="field">
                 <label htmlFor="f-guests">{labels["m.guests"]}</label>

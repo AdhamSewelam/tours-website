@@ -4,6 +4,8 @@ import * as s from "../db/schema";
 import { SETTINGS, PACKAGES, EXPERIENCES, EXTRAS, GALLERY, FAQS, POSTS } from "../../scripts/demo-data";
 import { CONTENT_TRANSLATIONS } from "../../scripts/content-translations";
 import { POLICIES, POLICY_VERSION } from "../../scripts/policies";
+import TRANSLATIONS from "../../scripts/seed-data/translations.json";
+import NAV_V1 from "../../scripts/seed-data/nav-v1.json";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type DB = MySql2Database<any>;
@@ -33,6 +35,25 @@ const MARKER = "upgrade.policies";
 export async function runUpgrades(db: DB) {
   await upgradeContactsAndPolicies(db);
   await addContentTranslations(db);
+  await renameNavLabels(db);
+}
+
+/** "Packages"/"Experiences" → "Multi-day tours"/"Day tours & experiences", only where the old default text is still in use. */
+async function renameNavLabels(db: DB) {
+  const marker = "upgrade.navLabels";
+  const [m] = await db.select().from(s.settings).where(eq(s.settings.key, marker));
+  if (m?.value === "1") return;
+  const all = TRANSLATIONS as Record<string, Record<string, string>>;
+  const old = NAV_V1 as Record<string, Record<string, string | null>>;
+  for (const key of Object.keys(old)) {
+    for (const [locale, oldValue] of Object.entries(old[key])) {
+      const next = all[locale]?.[key];
+      if (!next || !oldValue) continue;
+      await db.update(s.content).set({ value: next })
+        .where(and(eq(s.content.key, key), eq(s.content.locale, locale), eq(s.content.value, oldValue)));
+    }
+  }
+  await db.insert(s.settings).values({ key: marker, value: "1" }).onDuplicateKeyUpdate({ set: { value: "1" } });
 }
 
 async function upgradeContactsAndPolicies(db: DB) {

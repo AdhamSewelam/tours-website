@@ -329,7 +329,9 @@ footer .ph{background:rgba(240,201,168,.1);color:#f0c9a8;border-color:rgba(240,2
 
 /* ---------- multi-page layout ---------- */
 .nav-links a.active::after{width:100%}
-@media (max-width:1080px){
+.nav-links a{white-space:nowrap}
+@media (max-width:1400px) and (min-width:1241px){.nav-links{gap:1.3rem}.nav-links a{font-size:.88rem}}
+@media (max-width:1240px){
 .nav-links{position:fixed;inset:0;background:var(--nile);flex-direction:column;justify-content:center;align-items:center;gap:1.6rem;opacity:0;visibility:hidden;transition:.35s;margin:0}
 .nav-links.open{opacity:1;visibility:visible}
 .nav-links a,.nav.scrolled .nav-links a{color:#fff;font-size:1.5rem;font-family:var(--font-display)}
@@ -538,3 +540,19 @@ body:has(.pay-page) .nav:not(.scrolled){background:var(--nile)}
 .phone-cc:focus-within{outline:2px solid var(--clay)}
 .phone-field input{flex:1;min-width:0}
 .contact-form .phone-cc{background:#fff}
+/* Licences & trust, booking platforms */
+.foot-trust{border-top:1px solid rgba(255,255,255,.12);margin-top:2rem;padding-top:1.4rem;display:grid;gap:.8rem}
+.platforms{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.platforms.center{justify-content:center;margin-top:1.6rem}
+.platforms>span{font-size:.82rem;opacity:.8;margin-inline-end:.3rem}
+.platform-chip{display:inline-flex;align-items:center;gap:.35rem;font-size:.82rem;padding:.4rem .8rem;border-radius:99px;border:1px solid currentColor;opacity:.9}
+.platform-chip svg{width:14px;height:14px}
+.platform-chip:hover{opacity:1}
+.foot-legal{font-size:.8rem;opacity:.75;margin:0}
+.trust-section{background:var(--sand,#f5efe4)}
+.trust-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-top:1.6rem}
+.trust-item{display:flex;gap:.8rem;align-items:flex-start;background:#fff;border-radius:16px;padding:1.1rem 1.2rem;box-shadow:0 2px 14px rgba(20,40,60,.06)}
+.trust-item svg{width:22px;height:22px;flex:none;margin-top:.15rem;color:var(--gold,#c08a4a)}
+.trust-item div{display:grid;gap:.2rem}
+.trust-item b{font-size:.95rem}
+.trust-item span{font-size:.88rem;opacity:.8}

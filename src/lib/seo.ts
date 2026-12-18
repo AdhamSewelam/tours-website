@@ -123,7 +123,7 @@ export function entitySeo(i18n: Record<string, Record<string, string | undefined
 export function organizationLd(site: SiteData, locale: string) {
   const s = site.settings;
   const base = siteUrl();
-  const sameAs = [s.instagram, s.facebook, s.tiktok].filter(Boolean);
+  const sameAs = [s.instagram, s.facebook, s.tiktok, s.tripadvisor, s.viator, s.getyourguide, s.civitatis, s.tourradar].filter((u) => /^https?:\/\//.test(u ?? ""));
   return {
     "@context": "https://schema.org",
     "@graph": [

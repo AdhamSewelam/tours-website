@@ -2,6 +2,9 @@ export const SETTING_KEYS = [
   "brandName", "logoShowSub", "showPrototypeBanner", "currency",
   "heroImage", "introVideo", "introPoster", "complimentaryImage", "balloonImage", "aboutImage", "balloonPrice", "mapQuery",
   "phone", "whatsapp", "email", "address", "instagram", "facebook", "tiktok",
+  "guideLicense", "insurancePolicy", "partnerAgency", "partnerLicense", "commercialRegister", "taxId",
+  "tripadvisor", "viator", "getyourguide", "civitatis", "tourradar",
+  "closedDates", "maxGuestsPerDay",
 ] as const;
 
 export const BOOL_SETTINGS = ["showPrototypeBanner", "logoShowSub"];

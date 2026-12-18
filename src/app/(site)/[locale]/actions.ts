@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { db, schema as s } from "@/db";
 import { getSite, formatPrice } from "@/lib/data";
 import { getPayPalConfig, newPayToken } from "@/lib/paypal";
+import { dateOpen } from "@/lib/availability";
 import { parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js";
 
 const BookingSchema = z.object({
@@ -35,7 +36,7 @@ function tooMany(ip: string) {
   return list.length > 5;
 }
 
-export type BookingResult = { ok: true; payUrl?: string; amount?: string } | { ok: false; error: "invalid" | "rate" | "server" | "phone" };
+export type BookingResult = { ok: true; payUrl?: string; amount?: string } | { ok: false; error: "invalid" | "rate" | "server" | "phone" | "date" };
 
 export async function createBooking(formData: FormData): Promise<BookingResult> {
   const parsed = BookingSchema.safeParse(Object.fromEntries(formData));
@@ -53,6 +54,7 @@ export async function createBooking(formData: FormData): Promise<BookingResult> 
   const phoneObj = parsePhoneNumberFromString(d.phoneNumber, d.phoneCountry as CountryCode);
   if (!phoneObj || !phoneObj.isPossible()) return { ok: false, error: "phone" };
   const phone = phoneObj.number;
+  if (d.travelDate && !(await dateOpen(d.item, d.travelDate, d.guests).catch(() => true))) return { ok: false, error: "date" };
   try {
     const deposit = await depositFor(d.item, d.guests).catch(() => null);
     const payToken = deposit ? newPayToken() : null;

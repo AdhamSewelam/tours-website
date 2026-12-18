@@ -1,3 +1,4 @@
+import { trustItems, platformLinks } from "@/lib/trust";
 import Link from "next/link";
 import type { SiteData } from "@/lib/data";
 import { formatPrice, formatDate } from "@/lib/data";
@@ -311,6 +312,7 @@ export function Footer({ site, locale, t }: { site: SiteData; locale: string; t:
             </div>
           </div>
         </div>
+        <FootTrust settings={settings} t={t} />
         <div className="foot-bottom">
           <span>© {new Date().getFullYear()} {brandName}. {t("foot.rights")}</span>
           {/* Developer credit hidden for now — remove the comment marks to show it again:
@@ -319,6 +321,56 @@ export function Footer({ site, locale, t }: { site: SiteData; locale: string; t:
         </div>
       </div>
     </footer>
+  );
+}
+
+/** Booking-platform profiles + licensed-partner line, shown only when filled in Settings. */
+function FootTrust({ settings, t }: { settings: Record<string, string>; t: T }) {
+  const links = platformLinks(settings);
+  const partner = trustItems(settings).find((i) => i.key === "trust.partner");
+  if (!links.length && !partner) return null;
+  return (
+    <div className="foot-trust">
+      {links.length > 0 && (
+        <div className="platforms">
+          <span>{t("find.title")}</span>
+          {links.map((l) => <a key={l.key} href={l.url} target="_blank" rel="noopener noreferrer" className="platform-chip"><Icon name="star" />{l.name}</a>)}
+        </div>
+      )}
+      {partner && <p className="foot-legal">{t("trust.partner")}: {partner.value}</p>}
+    </div>
+  );
+}
+
+/** "Licences & insurance" block for the About page. */
+export function TrustSection({ settings, t }: { settings: Record<string, string>; t: T }) {
+  const items = trustItems(settings);
+  const links = platformLinks(settings);
+  if (!items.length && !links.length) return null;
+  return (
+    <section className="section trust-section">
+      <div className="container">
+        <div className="reveal" style={{ textAlign: "center", maxWidth: 720, marginInline: "auto" }}>
+          <h2>{t("trust.title")}</h2>
+        </div>
+        {items.length > 0 && (
+          <div className="trust-grid reveal d1">
+            {items.map((i) => (
+              <div key={i.key} className="trust-item">
+                <Icon name={i.icon} />
+                <div><b>{t(i.key)}</b><span dir="auto">{i.value}</span></div>
+              </div>
+            ))}
+          </div>
+        )}
+        {links.length > 0 && (
+          <div className="platforms center reveal d2">
+            <span>{t("find.title")}</span>
+            {links.map((l) => <a key={l.key} href={l.url} target="_blank" rel="noopener noreferrer" className="platform-chip"><Icon name="star" />{l.name}</a>)}
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 

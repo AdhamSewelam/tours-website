@@ -5,6 +5,7 @@ import { getSession, getAdminLang } from "@/lib/admin";
 import { translate } from "@/lib/admin-i18n";
 import { logout } from "./actions";
 import { SideNav } from "@/components/admin/SideNav";
+import { SideDrawer } from "@/components/admin/SideDrawer";
 import { AdminLangProvider } from "@/components/admin/AdminLang";
 import { LangSwitch } from "@/components/admin/LangSwitch";
 import { Logo } from "@/components/Logo";
@@ -51,7 +52,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <body>
         <AdminLangProvider lang={lang}>
           <div className="shell">
-            <aside className="side">
+            <SideDrawer brand={<span className="mtop-logo"><Logo brandName={brand} showSub size={30} /></span>} newBookings={Number(newBookings)}>
               <div className="side-brand">
                 <Logo brandName={brand} showSub size={40} />
                 <small>{t("Dashboard")}</small>
@@ -65,7 +66,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                   <button type="submit">{t("Log out")}</button>
                 </form>
               </div>
-            </aside>
+            </SideDrawer>
             <main className="main"><BookingAlarm initialUnseen={unseen} />{children}</main>
           </div>
         </AdminLangProvider>
